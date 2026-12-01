@@ -82,7 +82,7 @@ export function Footer() {
               frontend preview.
             </p>
             <Link
-              className="inline-flex min-h-10 items-center justify-center rounded border border-primary-container/40 px-4 font-sans text-label-sm font-semibold uppercase tracking-wider text-primary-fixed transition-colors hover:border-primary-fixed hover:bg-white/10"
+              className="inline-flex min-h-10 items-center justify-center rounded border border-primary-container/40 px-4 font-sans text-label-sm font-semibold uppercase tracking-wider text-white transition-colors hover:border-primary-fixed hover:bg-white/10"
               href="/#contact"
             >
               Contact us
