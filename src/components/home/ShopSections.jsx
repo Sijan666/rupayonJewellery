@@ -87,7 +87,7 @@ export function HeroSection() {
 
             <div className="mb-space-xl flex w-full flex-wrap items-center gap-space-md sm:w-auto">
               <a
-                className="inline-flex items-center justify-center gap-2 rounded bg-primary-container px-6 py-3.5 font-sans text-label-lg font-semibold uppercase tracking-wider text-on-primary-container shadow-md transition duration-300 hover:bg-tertiary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex items-center justify-center gap-2 rounded bg-primary-container px-6 py-3.5 font-sans text-label-lg font-semibold uppercase tracking-wider text-white shadow-md transition duration-300 hover:bg-tertiary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 href="#collections"
               >
                 <span>Explore the collection</span>
@@ -461,7 +461,7 @@ export function OrderSection() {
               </p>
             </div>
             <a
-              className="inline-flex shrink-0 items-center gap-2 rounded bg-primary-container px-6 py-3.5 font-sans text-label-lg font-semibold uppercase tracking-wider text-on-primary-container shadow-lg transition hover:bg-tertiary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-fixed"
+              className="inline-flex shrink-0 items-center gap-2 rounded bg-primary-container px-6 py-3.5 font-sans text-label-lg font-semibold uppercase tracking-wider text-white shadow-lg transition hover:bg-tertiary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-fixed"
               href="#contact"
             >
               <span>Contact us</span>
