@@ -125,7 +125,7 @@ export function ContactForm() {
 
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <button
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-[0.12em] text-primary-fixed transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           type="submit"
         >
           Send an enquiry
