@@ -77,7 +77,7 @@ export function Header() {
 
         <div className="flex items-center justify-self-end gap-1.5 sm:gap-3">
           <Link
-            className="inline-flex min-h-9 items-center justify-center gap-2 rounded-sm border border-primary bg-[#0B2B26] px-2 font-sans text-[10px] font-semibold uppercase tracking-[0.08em] text-primary-fixed shadow-[0_3px_12px_rgba(11,43,38,0.12)] transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-11 sm:px-5 sm:text-label-md sm:tracking-[0.12em]"
+            className="inline-flex min-h-9 items-center justify-center gap-2 rounded-sm border border-primary bg-[#0B2B26] px-2 font-sans text-[10px] font-semibold uppercase tracking-[0.08em] text-white shadow-[0_3px_12px_rgba(11,43,38,0.12)] transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-11 sm:px-5 sm:text-label-md sm:tracking-[0.12em]"
             href="/#contact"
             onClick={closeMenu}
           >
