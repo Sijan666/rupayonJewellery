@@ -60,7 +60,7 @@ export function ProductPurchaseActions({ product }) {
       </div>
 
       <button
-        className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-[0.12em] text-primary-fixed transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto sm:min-w-64"
+        className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto sm:min-w-64"
         onClick={handleAddToBag}
         disabled={!isHydrated}
         type="button"
