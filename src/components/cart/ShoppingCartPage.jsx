@@ -36,7 +36,7 @@ export function ShoppingCartPage() {
           prices are provisional and for preview only.
         </p>
         <Link
-          className="mt-8 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-wider text-primary-fixed transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="mt-8 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-wider text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           href="/#bestsellers"
         >
           Browse the collection
@@ -155,7 +155,7 @@ export function ShoppingCartPage() {
             Sample prices only · No order or payment is submitted
           </p>
           <Link
-            className="flex min-h-12 cursor-pointer items-center justify-center rounded-sm bg-[#0B2B26] px-5 font-sans text-label-md font-semibold uppercase tracking-wider text-primary-fixed transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="flex min-h-12 cursor-pointer items-center justify-center rounded-sm bg-[#0B2B26] px-5 font-sans text-label-md font-semibold uppercase tracking-wider text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             href="/checkout"
           >
             Continue to checkout
