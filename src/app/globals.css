@@ -82,6 +82,11 @@ button:disabled {
   cursor: not-allowed;
 }
 
+button,
+[role="button"] {
+  color: #ffffff !important;
+}
+
 ::selection {
   background: #e8b6a4;
   color: #1b1b1c;
