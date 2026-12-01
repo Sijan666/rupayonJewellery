@@ -1,0 +1,66 @@
+import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Header } from "@/components/common/Header";
+import { Footer } from "@/components/common/Footer";
+import { CartProvider } from "@/components/cart/CartProvider";
+import { siteConfig } from "@/constants/site";
+import "./globals.css";
+
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+});
+
+/** @type {import('next').Metadata} */
+export const metadata = {
+  metadataBase: new URL(siteConfig.url),
+  applicationName: siteConfig.name,
+  title: {
+    default: siteConfig.name,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: siteConfig.name,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    locale: "en_BD",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: siteConfig.name,
+    description: siteConfig.description,
+  },
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className={`${playfair.variable} ${jakarta.variable} h-full`}>
+      <body className="min-h-full bg-surface font-sans text-on-surface antialiased">
+        <a
+          href="#main-content"
+          className="sr-only z-[60] rounded bg-white px-4 py-2 text-on-surface focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
+        <CartProvider>
+          <Header />
+          <main id="main-content" className="pt-20 sm:pt-[6.75rem]">
+            {children}
+          </main>
+          <Footer />
+        </CartProvider>
+      </body>
+    </html>
+  );
+}
