@@ -43,7 +43,7 @@ export function CheckoutPreview() {
           Add a piece to your bag before opening the checkout preview.
         </p>
         <Link
-          className="mt-8 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-wider text-primary-fixed hover:bg-primary"
+          className="mt-8 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-wider text-white hover:bg-primary"
           href="/#bestsellers"
         >
           Browse the collection
@@ -147,7 +147,7 @@ export function CheckoutPreview() {
           </div>
 
           <button
-            className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-wider text-primary-fixed transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
+            className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-wider text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
             type="submit"
           >
             Preview checkout
