@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { BestSellersGrid } from "@/components/home/BestSellersGrid";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { bestSellers } from "@/constants/shop";
+import { useProducts } from "@/lib/useProducts";
 
 export function BestSellersSection() {
+  const { products, isLoading, error } = useProducts();
+  const featuredProducts = products.slice(0, 8);
   return (
     <section
       className="bg-gradient-to-b from-surface via-surface-container-low/65 to-surface py-12 sm:py-space-xl"
@@ -16,15 +20,14 @@ export function BestSellersSection() {
             <div className="mb-1.5 inline-flex items-center gap-1.5 text-primary">
               <Icon className="size-4" name="sparkles" />
               <span className="font-sans text-label-sm font-semibold uppercase tracking-[0.2em]">
-                Handpicked favourites
+                From the catalogue
               </span>
             </div>
             <h2 className="font-display text-headline-lg font-semibold text-on-surface sm:text-display-md">
-              Jewellery with personality
+              Jewellery & watches
             </h2>
             <p className="mt-1 font-sans text-body-sm text-on-surface-variant sm:text-body-md">
-              Save to your wishlist, explore finishes, or add straight to your
-              bag.
+              Browse source-listed product details, ratings, and availability.
             </p>
           </div>
           <Button
@@ -38,7 +41,17 @@ export function BestSellersSection() {
           </Button>
         </div>
 
-        <BestSellersGrid products={bestSellers} />
+        {isLoading ? (
+          <p className="py-10 text-center font-sans text-body-md text-on-surface-variant">
+            Loading jewellery…
+          </p>
+        ) : error ? (
+          <p className="py-10 text-center font-sans text-body-md text-on-surface-variant">
+            {error}
+          </p>
+        ) : (
+          <BestSellersGrid products={featuredProducts} />
+        )}
       </div>
     </section>
   );

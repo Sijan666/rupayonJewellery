@@ -3,6 +3,15 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   reactCompiler: true,
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.dummyjson.com",
+        pathname: "/product-images/**",
+      },
+    ],
+  },
   async headers() {
     return [
       {

@@ -29,33 +29,22 @@ export function ProductCard({ product, onQuickView, eagerImage = false }) {
   }
 
   return (
-    <article className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-outline-variant/75 bg-surface-container-lowest p-2.5 shadow-peony-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-peony-md sm:rounded-3xl sm:p-3.5">
-      <div>
-        <div className="relative mb-2.5 aspect-[4/5] overflow-hidden rounded-xl bg-surface-container-low sm:mb-3.5 sm:rounded-2xl">
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/75 bg-surface-container-lowest shadow-peony-sm sm:rounded-3xl">
+      <div className="relative m-2.5 mb-0 aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br from-surface-container-low via-surface-container-lowest to-lavender-light/35 sm:m-3.5 sm:mb-0 sm:rounded-2xl">
           <Link
             aria-label={`View details for ${product.title}`}
             className="relative block size-full"
-            href={`/products/${product.slug}`}
+            href={`/products/${product.id}`}
           >
             <Image
               alt={product.title}
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-contain p-2 sm:p-3"
               fill
               loading={eagerImage ? "eager" : undefined}
               preload={false}
-              sizes="(min-width: 1024px) 23vw, (min-width: 640px) 45vw, 100vw"
+              sizes="(min-width: 1280px) 24vw, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, (min-width: 375px) 47vw, 100vw"
               src={product.image}
             />
-            {product.gallery?.[1] ? (
-              <Image
-                alt={`${product.title} alternate view`}
-                className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                fill
-                preload={false}
-                sizes="(min-width: 1024px) 23vw, (min-width: 640px) 45vw, 100vw"
-                src={product.gallery[1]}
-              />
-            ) : null}
           </Link>
 
           {product.label ? (
@@ -64,7 +53,7 @@ export function ProductCard({ product, onQuickView, eagerImage = false }) {
             </Badge>
           ) : null}
 
-          <div className="absolute right-2.5 top-2.5 flex flex-col gap-1.5">
+          <div className="absolute right-2 top-2 flex flex-col gap-2 sm:right-2.5 sm:top-2.5">
             <IconButton
               aria-label={
                 wishlisted
@@ -72,6 +61,7 @@ export function ProductCard({ product, onQuickView, eagerImage = false }) {
                   : `Save ${product.title} to wishlist`
               }
               disabled={!isWishlistHydrated}
+              className="transition-none"
               onClick={() => toggleWishlist(product.slug)}
               size="sm"
               variant={wishlisted ? "active" : "glass"}
@@ -85,6 +75,7 @@ export function ProductCard({ product, onQuickView, eagerImage = false }) {
             {onQuickView ? (
               <IconButton
                 aria-label={`Quick view ${product.title}`}
+                className="transition-none"
                 onClick={() => onQuickView(product)}
                 size="sm"
                 variant="glass"
@@ -93,31 +84,35 @@ export function ProductCard({ product, onQuickView, eagerImage = false }) {
               </IconButton>
             ) : null}
           </div>
-        </div>
+      </div>
 
-        <div className="px-1">
-          <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-on-surface-variant">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-2">
+          <p className="max-w-[65%] truncate font-sans text-label-sm font-semibold uppercase tracking-[0.1em] text-on-surface-variant">
             {product.categoryLabel}
           </p>
-          <Link href={`/products/${product.slug}`}>
-            <h3 className="mt-1 font-display text-sm font-semibold leading-snug text-on-surface transition-colors group-hover:text-primary sm:text-headline-sm">
+          <p className="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-container-low px-2 py-1 font-sans text-label-sm font-semibold text-on-surface">
+            <span aria-hidden="true" className="text-gold">★</span>
+            <span>{Number(product.rating || 0).toFixed(1)}</span>
+          </p>
+        </div>
+        <div className="mt-2">
+          <Link href={`/products/${product.id}`}>
+            <h3 className="line-clamp-2 min-h-10 font-display text-body-md font-semibold leading-snug text-on-surface sm:min-h-14 sm:text-headline-sm">
               {product.title}
             </h3>
           </Link>
-          <p className="mt-1 line-clamp-2 font-sans text-body-sm text-on-surface-variant">
-            {product.details}
-          </p>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-col items-stretch gap-2 border-t border-outline-variant/40 px-1 pt-2.5 sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-3">
-        <div>
-          <div className="flex items-baseline gap-1.5">
-            <p className="font-sans text-body-md font-bold text-primary">
+      <div className="mt-auto flex flex-col items-stretch gap-2 border-t border-outline-variant/60 px-3 py-3 max-[374px]:flex-row max-[374px]:items-center max-[374px]:justify-between sm:flex-row sm:gap-3 sm:px-4 sm:py-3.5">
+        <div className="min-w-0">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <p className="font-display text-body-md font-semibold text-primary sm:text-headline-sm">
               {formatPrice(product.price)}
             </p>
             {product.compareAtPrice ? (
-              <p className="font-sans text-[11px] text-on-surface-variant line-through">
+              <p className="font-sans text-label-sm text-on-surface-variant line-through">
                 {formatPrice(product.compareAtPrice)}
               </p>
             ) : null}
@@ -130,12 +125,31 @@ export function ProductCard({ product, onQuickView, eagerImage = false }) {
         </div>
 
         <Button
-          disabled={!isHydrated}
+          aria-label={
+            product.stock <= 0
+              ? `${product.title} is out of stock`
+              : justAdded
+                ? `${product.title} added to bag`
+                : `Add ${product.title} to bag`
+          }
+          className="w-full transition-none max-[374px]:w-auto sm:w-auto"
+          disabled={!isHydrated || product.stock <= 0}
           onClick={handleQuickAdd}
           size="sm"
         >
           <Icon className="size-3.5" name={justAdded ? "check" : "bag"} />
-          <span>{justAdded ? "Added" : "Add to Bag"}</span>
+          <span>
+            {product.stock <= 0 ? (
+              "Out of stock"
+            ) : justAdded ? (
+              "Added"
+            ) : (
+              <>
+                <span className="max-[374px]:hidden">Add to bag</span>
+                <span className="hidden max-[374px]:inline">Add</span>
+              </>
+            )}
+          </span>
         </Button>
       </div>
     </article>

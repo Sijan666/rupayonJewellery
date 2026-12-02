@@ -5,13 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
-import { products } from "@/constants/shop";
+import { useProducts } from "@/lib/useProducts";
 import { formatPrice } from "@/lib/utils";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
-const trendingTerms = ["Kundan Jhumka", "Bridal Choker", "Nakphul", "Under ৳1,500"];
+const trendingTerms = ["Earring", "Crystal", "Watch"];
 
 export function SearchModal({ isOpen, onClose }) {
+  const { products } = useProducts();
   const [query, setQuery] = useState("");
   const modalRef = useModalAccessibility({ enabled: isOpen, onClose });
 
@@ -20,21 +21,18 @@ export function SearchModal({ isOpen, onClose }) {
     if (!q) {
       return products.slice(0, 4);
     }
-    if (q === "under ৳1,500" || q === "under 1500") {
-      return products.filter((product) => product.price <= 1500).slice(0, 6);
-    }
     return products
       .filter(
         (product) =>
-          product.title.toLowerCase().includes(q) ||
-          product.categoryLabel.toLowerCase().includes(q) ||
-          product.details.toLowerCase().includes(q) ||
-          product.occasion.toLowerCase().includes(q) ||
+          product.title?.toLowerCase().includes(q) ||
+          product.categoryLabel?.toLowerCase().includes(q) ||
+          product.details?.toLowerCase().includes(q) ||
+          product.occasion?.toLowerCase().includes(q) ||
           product.specs?.embellishments?.toLowerCase().includes(q) ||
           product.specs?.plating?.toLowerCase().includes(q),
       )
       .slice(0, 6);
-  }, [query]);
+  }, [query, products]);
 
   if (!isOpen) {
     return null;
@@ -66,7 +64,7 @@ export function SearchModal({ isOpen, onClose }) {
             className="w-full bg-transparent font-sans text-body-md text-on-surface outline-none placeholder:text-on-surface-variant/70"
             data-modal-initial-focus
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search jhumkas, chokers, bracelets, gift boxes..."
+            placeholder="Search jewellery and watches..."
             type="search"
             value={query}
           />
@@ -87,7 +85,7 @@ export function SearchModal({ isOpen, onClose }) {
             </span>
             {trendingTerms.map((term) => (
               <button
-                className="rounded-full border border-primary bg-primary px-3 py-1 font-sans text-label-sm font-medium text-on-primary shadow-xs transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-surface-bright hover:text-primary hover:shadow-peony-sm active:scale-[0.98]"
+                className="rounded-full border border-primary bg-primary px-3 py-1 font-sans text-label-sm font-medium text-on-primary shadow-xs transition-all duration-300 ease-in-out hover:bg-surface-bright hover:text-primary hover:shadow-peony-sm active:scale-[0.98]"
                 key={term}
                 onClick={() => setQuery(term)}
                 type="button"
@@ -98,7 +96,7 @@ export function SearchModal({ isOpen, onClose }) {
           </div>
 
           <p className="mb-3 font-sans text-label-sm font-semibold uppercase tracking-wider text-primary">
-            {query.trim() ? `Matches (${results.length})` : "Popular Picks"}
+            {query.trim() ? `Matches (${results.length})` : "Popular picks"}
           </p>
 
           {results.length === 0 ? (
@@ -115,7 +113,7 @@ export function SearchModal({ isOpen, onClose }) {
               {results.map((product) => (
                 <Link
                   className="group flex items-center gap-3 rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-2.5 transition hover:border-primary/50 hover:shadow-peony-sm"
-                  href={`/products/${product.slug}`}
+                  href={`/products/${product.id}`}
                   key={product.slug}
                   onClick={onClose}
                 >

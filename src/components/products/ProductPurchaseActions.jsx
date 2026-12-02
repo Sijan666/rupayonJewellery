@@ -31,7 +31,7 @@ export function ProductPurchaseActions({ product }) {
   }
 
   function handleBuyNow() {
-    addItem(product, quantity, selectedFinish);
+    addItem(product, quantity, selectedFinish, { openCart: false });
     router.push("/checkout");
   }
 
@@ -55,7 +55,7 @@ export function ProductPurchaseActions({ product }) {
               const active = finish === selectedFinish;
               return (
                 <button
-                  className={`rounded-full border border-primary bg-primary px-4 py-2 font-sans text-label-sm font-semibold text-on-primary shadow-xs transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-surface-bright hover:text-primary hover:shadow-peony-sm active:scale-[0.98] ${
+                  className={`rounded-full border border-primary bg-primary px-4 py-2 font-sans text-label-sm font-semibold text-on-primary shadow-xs transition-all duration-300 ease-in-out hover:bg-surface-bright hover:text-primary hover:shadow-peony-sm active:scale-[0.98] ${
                     active ? "ring-2 ring-primary/40 ring-offset-2" : "opacity-90 hover:opacity-100"
                   }`}
                   key={finish}
@@ -77,6 +77,7 @@ export function ProductPurchaseActions({ product }) {
           </span>
           <QuantityStepper
             ariaLabel="Product quantity"
+            max={Number.isInteger(product.stock) ? product.stock : 10}
             onChange={setQuantity}
             value={quantity}
           />
@@ -86,7 +87,7 @@ export function ProductPurchaseActions({ product }) {
           <input
             checked={giftWrap}
             className="size-4 accent-primary"
-            disabled={!isHydrated}
+            disabled={!isHydrated || product.stock <= 0}
             onChange={(event) => setGiftWrap(event.target.checked)}
             type="checkbox"
           />
@@ -98,7 +99,7 @@ export function ProductPurchaseActions({ product }) {
       <div className="flex flex-wrap items-center gap-3">
         <Button
           className="flex-1 sm:flex-none sm:min-w-48"
-          disabled={!isHydrated}
+          disabled={!isHydrated || product.stock <= 0}
           onClick={handleAddToBag}
           size="lg"
         >
@@ -108,7 +109,7 @@ export function ProductPurchaseActions({ product }) {
 
         <Button
           className="flex-1 sm:flex-none"
-          disabled={!isHydrated}
+          disabled={!isHydrated || product.stock <= 0}
           onClick={handleBuyNow}
           size="lg"
         >
@@ -136,7 +137,7 @@ export function ProductPurchaseActions({ product }) {
             variant="lavender"
           >
             <Icon className="size-4" name="message" />
-            <span>Order on WhatsApp</span>
+            <span>Ask on WhatsApp</span>
           </Button>
         ) : null}
       </div>
@@ -146,9 +147,9 @@ export function ProductPurchaseActions({ product }) {
           <Icon className="size-4 text-primary" name="truck" />
           Dhaka: ৳{siteConfig.deliveryCharges.insideDhaka} (24–48h) · Nationwide: ৳{siteConfig.deliveryCharges.outsideDhaka}
         </span>
-        {product.stock ? (
-          <span className="font-semibold text-primary">
-            In Stock ({product.stock} available)
+        {Number.isInteger(product.stock) ? (
+          <span className={`font-semibold ${product.stock > 0 ? "text-primary" : "text-on-surface-variant"}`}>
+            {product.stock > 0 ? `${product.stock} available` : "Out of stock"}
           </span>
         ) : null}
       </div>
@@ -163,7 +164,7 @@ export function ProductPurchaseActions({ product }) {
           </p>
         </div>
         <Button
-          disabled={!isHydrated}
+          disabled={!isHydrated || product.stock <= 0}
           onClick={handleAddToBag}
           size="sm"
         >

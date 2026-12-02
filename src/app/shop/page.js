@@ -4,7 +4,7 @@ import { createPageMetadata } from "@/constants/site";
 
 export const metadata = createPageMetadata(
   "Shop All Jewellery",
-  "Explore Rupayon Jewellery necklaces, jhumkas, bangles, rings, and curated gift sets.",
+  "Browse jewellery sourced from the live DummyJSON catalogue.",
 );
 
 export default function ShopPage() {

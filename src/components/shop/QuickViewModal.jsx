@@ -110,7 +110,7 @@ export function QuickViewModal({ product, onClose }) {
                     const active = finish === selectedFinish;
                     return (
                       <button
-                        className={`rounded-full border border-primary bg-primary px-3.5 py-1.5 font-sans text-label-sm font-medium text-on-primary shadow-xs transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-surface-bright hover:text-primary hover:shadow-peony-sm active:scale-[0.98] ${
+                        className={`rounded-full border border-primary bg-primary px-3.5 py-1.5 font-sans text-label-sm font-medium text-on-primary shadow-xs transition-all duration-300 ease-in-out hover:bg-surface-bright hover:text-primary hover:shadow-peony-sm active:scale-[0.98] ${
                           active ? "ring-2 ring-primary/40 ring-offset-2" : "opacity-90 hover:opacity-100"
                         }`}
                         key={finish}
@@ -130,6 +130,7 @@ export function QuickViewModal({ product, onClose }) {
                 Qty
               </span>
               <QuantityStepper
+                max={Number.isInteger(product.stock) ? product.stock : 10}
                 onChange={setQuantity}
                 size="sm"
                 value={quantity}
@@ -141,11 +142,11 @@ export function QuickViewModal({ product, onClose }) {
             <div className="flex gap-2">
               <Button
                 className="flex-1"
-                disabled={!isHydrated}
+                disabled={!isHydrated || product.stock <= 0}
                 onClick={handleAddToBag}
               >
                 <Icon className="size-4" name="bag" />
-                <span>Add to Bag</span>
+                <span>{product.stock <= 0 ? "Out of stock" : "Add to bag"}</span>
               </Button>
               <IconButton
                 aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
@@ -162,7 +163,7 @@ export function QuickViewModal({ product, onClose }) {
             </div>
             <Link
               className="inline-flex w-full items-center justify-center gap-1 font-sans text-label-sm font-semibold uppercase tracking-wider text-primary hover:underline"
-              href={`/products/${product.slug}`}
+              href={`/products/${product.id}`}
               onClick={onClose}
             >
               <span>View full product page</span>

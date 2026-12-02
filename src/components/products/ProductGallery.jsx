@@ -18,7 +18,7 @@ export function ProductGallery({ title, label, images }) {
       <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-outline-variant/70 bg-surface-container-low shadow-peony-sm">
         <Image
           alt={`${title} view ${activeIndex + 1}`}
-          className="object-cover transition duration-500 hover:scale-105"
+          className="object-cover"
           fill
           loading="eager"
           sizes="(min-width: 1024px) 48vw, 100vw"
