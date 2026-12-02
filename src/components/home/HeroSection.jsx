@@ -93,7 +93,7 @@ export function HeroSection() {
                 alt="South Asian woman in pastel blush silk wearing pearl-and-rose-gold chandbali earrings and a statement choker"
                 className="object-cover object-top"
                 fill
-                preload
+                loading="eager"
                 sizes="(min-width: 1024px) 48vw, (min-width: 640px) 80vw, 100vw"
                 src="/images/hero-editorial.jpg"
               />
