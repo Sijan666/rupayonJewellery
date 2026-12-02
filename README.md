@@ -1,7 +1,6 @@
 # Rupayon Jewellery
 
-A responsive jewellery storefront landing page built with the Next.js App Router,
-React, and Tailwind CSS.
+A feminine, luxury jewellery storefront built with the Next.js 16 App Router, React 19, and Tailwind CSS v4 in a **Peony Pink & Lavender Mist** design system.
 
 ## Requirements
 
@@ -27,32 +26,35 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm start` | Run the production server |
 | `npm run check` | Run lint and a production build |
 
-## Project structure
+## Storefront Routes & Structure
 
 ```text
 src/
-  app/          Route, layout, metadata, and global styles
-  components/   Shared UI and storefront sections
-  constants/    Site, collection, and product content
+  app/
+    page.js                Editorial boutique homepage
+    shop/page.js           Filterable catalog (category, occasion, budget, search, sort)
+    gift-guide/page.js     Budget-curated gifting edit & packaging perks
+    products/[slug]/       Multi-image gallery, finish variants, accordion & WhatsApp order
+    wishlist/page.js       Persistent wishlist favourites
+    cart/page.js           Full shopping bag with free delivery tracker & gift box toggle
+    checkout/page.js       Bangladesh delivery zones, COD/bKash/Nagad & order submission
+    orders/page.js         Browser-saved orders with timestamped status history
+    api/contact/route.js   Validated contact endpoint with optional Resend delivery
+    api/orders/route.js    Server-validated order creation and pricing
+  components/              Shared design-system primitives (ui/) and feature components
+  constants/               Store config (site.js) and product catalog (shop.js)
 ```
 
-Tailwind CSS 4 is configured through PostCSS. `next.config.mjs` enables Cache
-Components, partial prefetching, and the React Compiler. The storefront uses
-temporary stock photography; replace it with approved product photography
-before launch.
+## Before production deployment
 
-The contact form is currently a frontend-only preview and does not send or store
-submissions. Connect a form service before collecting real enquiries.
-
-Product detail pages, the shopping bag, and checkout are also frontend previews.
-They do not place orders or collect payments; connect an order and payment
-service before accepting purchases.
-
-## Before launch
-
-- Replace the example domain in `src/constants/site.js` with the production domain.
-- Replace sample prices, product descriptions, and placeholder photography
-  with verified business information and approved product photography.
-- Confirm delivery, returns, and payment details before publishing.
-- Add a real Open Graph image and any product-specific metadata.
+- Set `NEXT_PUBLIC_SITE_URL` to the canonical deployment URL and
+  `NEXT_PUBLIC_WHATSAPP_NUMBER` to the WhatsApp Business number in international
+  format. WhatsApp actions stay hidden until a number is configured.
+- Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `CONTACT_EMAIL` to enable email
+  delivery for contact enquiries. Without a Resend key, enquiries are accepted
+  in local-fallback mode and are not emailed.
+- Orders are validated server-side and saved in the customer's browser for the
+  local fallback. Connect a database-backed persistence adapter and a payment
+  gateway (SSLCommerz / bKash / Nagad) before using order tracking or payment
+  processing across devices in production.
 - Run `npm run check` before publishing.
