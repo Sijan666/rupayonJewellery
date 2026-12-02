@@ -93,6 +93,7 @@ export async function POST(request) {
   }
 
   const validatedItems = [];
+  const requestedBySlug = new Map();
   if (Array.isArray(payload.items)) {
     for (const item of payload.items) {
       if (!item || typeof item !== "object") {
@@ -101,15 +102,19 @@ export async function POST(request) {
       }
 
       const product = products.find((candidate) => candidate.slug === item.slug);
+      const nextRequestedQuantity = product
+        ? (requestedBySlug.get(product.slug) || 0) + (Number.isInteger(item.quantity) ? item.quantity : 0)
+        : 0;
       if (
         !product ||
         !Number.isInteger(item.quantity) ||
         item.quantity < 1 ||
-        item.quantity > product.stock
+        nextRequestedQuantity > product.stock
       ) {
         errors.items = "Order items must use available products and quantities.";
         break;
       }
+      requestedBySlug.set(product.slug, nextRequestedQuantity);
 
       const finish = item.finish || product.finishes?.[0] || "Standard";
       if (product.finishes?.length && !product.finishes.includes(finish)) {

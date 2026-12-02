@@ -35,6 +35,7 @@ export function CheckoutPreview() {
   const [giftNote, setGiftNote] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [storageWarning, setStorageWarning] = useState("");
   const [customer, setCustomer] = useState({
     name: "",
@@ -81,9 +82,21 @@ export function CheckoutPreview() {
     }
   }
 
+  function clearFieldError(fieldName) {
+    setFieldErrors((prev) => {
+      if (!prev[fieldName]) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[fieldName];
+      return next;
+    });
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setSubmitError("");
+    setFieldErrors({});
     setStorageWarning("");
     setIsSubmitting(true);
     try {
@@ -106,6 +119,9 @@ export function CheckoutPreview() {
       const result = await response.json();
 
       if (!response.ok) {
+        if (result.fields && typeof result.fields === "object") {
+          setFieldErrors(result.fields);
+        }
         throw new Error(result.error || "We could not submit your order.");
       }
 
@@ -191,8 +207,8 @@ export function CheckoutPreview() {
             .
           </p>
           <p className="mt-3 font-sans text-body-sm text-on-surface-variant">
-            Order status and timestamps are saved in this browser. Connect a
-            database to make order tracking available across devices.
+            Your order details and tracking history are saved in this browser so
+            you can check updates anytime.
           </p>
           {storageWarning ? (
             <p
@@ -282,30 +298,44 @@ export function CheckoutPreview() {
           onSubmit={handleSubmit}
         >
           <div className="grid gap-5 sm:grid-cols-2">
-            <FormField htmlFor="checkout-name" label="Full name">
+            <FormField
+              error={fieldErrors.name}
+              htmlFor="checkout-name"
+              label="Full name"
+            >
               <input
+                aria-invalid={Boolean(fieldErrors.name) || undefined}
                 autoComplete="name"
                 className={inputClassName}
                 id="checkout-name"
+                maxLength={100}
+                minLength={2}
                 name="name"
-                onChange={(event) =>
-                  setCustomer((prev) => ({ ...prev, name: event.target.value }))
-                }
+                onChange={(event) => {
+                  clearFieldError("name");
+                  setCustomer((prev) => ({ ...prev, name: event.target.value }));
+                }}
                 placeholder="Your name"
                 required
                 value={customer.name}
               />
             </FormField>
 
-            <FormField htmlFor="checkout-phone" label="Phone number">
+            <FormField
+              error={fieldErrors.phone}
+              htmlFor="checkout-phone"
+              label="Phone number"
+            >
               <input
+                aria-invalid={Boolean(fieldErrors.phone) || undefined}
                 autoComplete="tel"
                 className={inputClassName}
                 id="checkout-phone"
                 name="phone"
-                onChange={(event) =>
-                  setCustomer((prev) => ({ ...prev, phone: event.target.value }))
-                }
+                onChange={(event) => {
+                  clearFieldError("phone");
+                  setCustomer((prev) => ({ ...prev, phone: event.target.value }));
+                }}
                 placeholder="+880 1XXX-XXXXXX"
                 required
                 type="tel"
@@ -314,33 +344,48 @@ export function CheckoutPreview() {
             </FormField>
           </div>
 
-          <FormField htmlFor="checkout-email" label="Email address" optional>
+          <FormField
+            error={fieldErrors.email}
+            htmlFor="checkout-email"
+            label="Email address"
+            optional
+          >
             <input
+              aria-invalid={Boolean(fieldErrors.email) || undefined}
               autoComplete="email"
               className={inputClassName}
               id="checkout-email"
               name="email"
-              onChange={(event) =>
-                setCustomer((prev) => ({ ...prev, email: event.target.value }))
-              }
+              onChange={(event) => {
+                clearFieldError("email");
+                setCustomer((prev) => ({ ...prev, email: event.target.value }));
+              }}
               placeholder="you@example.com"
               type="email"
               value={customer.email}
             />
           </FormField>
 
-          <FormField htmlFor="checkout-address" label="Full delivery address">
+          <FormField
+            error={fieldErrors.address}
+            htmlFor="checkout-address"
+            label="Full delivery address"
+          >
             <textarea
+              aria-invalid={Boolean(fieldErrors.address) || undefined}
               autoComplete="street-address"
               className={`${inputClassName} min-h-24 resize-y`}
               id="checkout-address"
+              maxLength={500}
+              minLength={8}
               name="address"
-              onChange={(event) =>
+              onChange={(event) => {
+                clearFieldError("address");
                 setCustomer((prev) => ({
                   ...prev,
                   address: event.target.value,
-                }))
-              }
+                }));
+              }}
               placeholder="House, road, area, district"
               required
               rows={3}
@@ -429,14 +474,19 @@ export function CheckoutPreview() {
           </div>
 
           <FormField
+            error={fieldErrors.giftNote}
             htmlFor="checkout-gift-note"
             label="Gift card message"
             optional
           >
             <input
+              aria-invalid={Boolean(fieldErrors.giftNote) || undefined}
               className={inputClassName}
               id="checkout-gift-note"
-              onChange={(event) => setGiftNote(event.target.value)}
+              onChange={(event) => {
+                clearFieldError("giftNote");
+                setGiftNote(event.target.value);
+              }}
               placeholder="Write a personal note for your gift recipient..."
               maxLength={300}
               type="text"
