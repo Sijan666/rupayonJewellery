@@ -42,7 +42,7 @@ export function ShoppingCartPage() {
         <p className="mb-2 font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
           Rupayon · Your bag
         </p>
-        <h1 className="font-display text-display-md font-semibold text-on-surface">
+        <h1 className="font-display text-headline-lg font-semibold text-on-surface sm:text-display-md">
           Your bag is waiting
         </h1>
         <p className="mt-4 max-w-xl font-sans text-body-md leading-relaxed text-on-surface-variant">
@@ -63,7 +63,7 @@ export function ShoppingCartPage() {
         Rupayon · Your bag
       </p>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-display-md font-semibold text-on-surface">
+        <h1 className="font-display text-headline-lg font-semibold text-on-surface sm:text-display-md">
           Your shopping bag
         </h1>
         <p className="font-sans text-body-sm text-on-surface-variant">
@@ -80,18 +80,18 @@ export function ShoppingCartPage() {
         </p>
       </div>
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_360px]">
-        <div className="divide-y divide-outline-variant/50 border-y border-outline-variant/50">
+      <div className="mt-8 grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
+        <div className="min-w-0 divide-y divide-outline-variant/50 border-y border-outline-variant/50">
           {items.map((item) => {
             const itemKey = item.cartKey || item.slug;
             return (
               <article
-                className="grid gap-4 py-5 sm:grid-cols-[128px_1fr_auto]"
+                className="grid min-w-0 grid-cols-[80px_minmax(0,1fr)] gap-x-3 gap-y-3 py-5 sm:grid-cols-[128px_minmax(0,1fr)_auto] sm:gap-4"
                 key={itemKey}
               >
                 <Link
                   aria-label={`View ${item.title}`}
-                  className="relative block aspect-square cursor-pointer overflow-hidden rounded-2xl bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:size-32"
+                  className="relative block size-20 cursor-pointer overflow-hidden rounded-2xl bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:size-32"
                   href={`/products/${item.slug}`}
                 >
                   <Image
@@ -103,14 +103,14 @@ export function ShoppingCartPage() {
                   />
                 </Link>
 
-                <div className="flex flex-col items-start">
+                <div className="flex min-w-0 flex-col items-start">
                   <Link
-                    className="cursor-pointer font-display text-headline-sm font-semibold text-on-surface hover:text-primary"
+                    className="cursor-pointer font-display text-body-lg font-semibold text-on-surface hover:text-primary sm:text-headline-sm"
                     href={`/products/${item.slug}`}
                   >
                     {item.title}
                   </Link>
-                  <p className="mt-1 font-sans text-body-sm text-on-surface-variant">
+                  <p className="mt-1 break-words font-sans text-body-sm text-on-surface-variant">
                     {item.finish ? `Finish: ${item.finish} · ` : ""}
                     {item.details}
                   </p>
@@ -123,6 +123,7 @@ export function ShoppingCartPage() {
                       ariaLabel={`Quantity for ${item.title}`}
                       decreaseLabel={`Remove one ${item.title}`}
                       increaseLabel={`Add one ${item.title}`}
+                      max={Number.isInteger(item.stock) ? item.stock : 10}
                       min={0}
                       onChange={(qty) => setItemQuantity(itemKey, qty)}
                       size="sm"
@@ -131,7 +132,7 @@ export function ShoppingCartPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col items-end justify-between">
+                <div className="col-span-2 flex items-center justify-between sm:col-span-1 sm:flex-col sm:items-end sm:justify-between">
                   <p className="font-sans text-body-md font-semibold text-on-surface">
                     {formatPrice(item.price * item.quantity)}
                   </p>
@@ -149,7 +150,7 @@ export function ShoppingCartPage() {
           })}
         </div>
 
-        <aside className="rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-peony-sm sm:p-6">
+        <aside className="min-w-0 rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-peony-sm sm:p-6">
           <h2 className="font-display text-headline-sm font-semibold text-on-surface">
             Order summary
           </h2>

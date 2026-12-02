@@ -176,7 +176,7 @@ export function CheckoutPreview() {
           <p className="font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
             Order Request Recorded
           </p>
-          <h1 className="mt-2 font-display text-display-md font-semibold text-on-surface">
+          <h1 className="mt-2 font-display text-headline-lg font-semibold text-on-surface sm:text-display-md">
             Thank you, {orderConfirmation.name}!
           </h1>
           <p className="mt-3 font-sans text-body-md text-on-surface-variant">
@@ -197,7 +197,7 @@ export function CheckoutPreview() {
           {storageWarning ? (
             <p
               aria-live="polite"
-              className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-left font-sans text-body-sm text-amber-950"
+              className="mt-4 rounded-xl border border-primary/30 bg-primary-fixed/60 px-4 py-3 text-left font-sans text-body-sm text-on-surface"
               role="status"
             >
               {storageWarning}
@@ -232,7 +232,10 @@ export function CheckoutPreview() {
           </dl>
 
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button as={Link} href="/orders">
+            <Button
+              as={Link}
+              href={`/track-order?id=${encodeURIComponent(orderConfirmation.orderId)}`}
+            >
               Track My Order
             </Button>
             <Button as={Link} href="/shop" variant="soft">
@@ -247,11 +250,11 @@ export function CheckoutPreview() {
   if (items.length === 0) {
     return (
       <section className="site-container min-h-[55vh] py-16">
-        <h1 className="font-display text-display-md font-semibold text-on-surface">
+        <h1 className="font-display text-headline-lg font-semibold text-on-surface sm:text-display-md">
           Your bag is empty
         </h1>
         <p className="mt-4 font-sans text-body-md text-on-surface-variant">
-          Add a piece to your bag before proceeding to checkout.
+          Add an item to your bag before proceeding to checkout.
         </p>
         <Button as={Link} className="mt-8" href="/shop" size="lg">
           Browse the collection
@@ -265,7 +268,7 @@ export function CheckoutPreview() {
       <p className="mb-2 font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
         Rupayon · Checkout
       </p>
-      <h1 className="font-display text-display-md font-semibold text-on-surface">
+      <h1 className="font-display text-headline-lg font-semibold text-on-surface sm:text-display-md">
         Delivery &amp; payment details
       </h1>
       <p className="mt-3 max-w-2xl font-sans text-body-md leading-relaxed text-on-surface-variant">
@@ -273,9 +276,9 @@ export function CheckoutPreview() {
         payment method.
       </p>
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_400px]">
+      <div className="mt-8 grid min-w-0 grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
         <form
-          className="space-y-6 rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-peony-sm sm:p-8"
+          className="min-w-0 space-y-6 rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-peony-sm sm:p-8"
           onSubmit={handleSubmit}
         >
           <div className="grid gap-5 sm:grid-cols-2">
@@ -443,15 +446,18 @@ export function CheckoutPreview() {
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button
-              className="flex-1 sm:flex-none"
+              className="w-full min-w-0 px-3 sm:w-auto sm:flex-none sm:px-7"
               disabled={isSubmitting}
               size="lg"
               type="submit"
             >
-              <span>
+              <span className="hidden sm:inline">
                 {isSubmitting
                   ? "Submitting order…"
                   : `Confirm Order · ${formatPrice(grandTotal)}`}
+              </span>
+              <span className="sm:hidden">
+                {isSubmitting ? "Submitting…" : `Confirm · ${formatPrice(grandTotal)}`}
               </span>
               <Icon className="size-4" name="arrowRight" />
             </Button>
@@ -459,7 +465,7 @@ export function CheckoutPreview() {
             {siteConfig.whatsappNumber ? (
               <Button
                 as="a"
-                className="flex-1 sm:flex-none"
+                className="w-full min-w-0 px-3 sm:w-auto sm:flex-none sm:px-7"
                 href={buildWhatsappOrderUrl()}
                 onClick={handleWhatsappOrderClick}
                 rel="noopener noreferrer"
@@ -468,14 +474,15 @@ export function CheckoutPreview() {
                 variant="lavender"
               >
                 <Icon className="size-4" name="message" />
-                <span>Order via WhatsApp</span>
+                <span className="sm:hidden">WhatsApp</span>
+                <span className="hidden sm:inline">Order via WhatsApp</span>
               </Button>
             ) : null}
           </div>
           {submitError ? (
             <p
               aria-live="assertive"
-              className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 font-sans text-body-sm font-medium text-red-900"
+              className="rounded-xl border border-primary/40 bg-primary-fixed/60 px-4 py-3 font-sans text-body-sm font-medium text-on-surface"
               role="alert"
             >
               {submitError}
@@ -483,7 +490,7 @@ export function CheckoutPreview() {
           ) : null}
         </form>
 
-        <aside className="rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-peony-sm sm:p-6">
+        <aside className="min-w-0 rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-peony-sm sm:p-6">
           <h2 className="font-display text-headline-sm font-semibold text-on-surface">
             Your selection
           </h2>

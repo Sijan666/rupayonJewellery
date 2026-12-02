@@ -1,16 +1,24 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { products } from "@/constants/shop";
+import { useProducts } from "@/lib/useProducts";
 
 const WishlistContext = createContext(null);
 const WISHLIST_STORAGE_KEY = "rupayon-wishlist";
 
 export function WishlistProvider({ children }) {
+  const {
+    products,
+    isLoading: productsLoading,
+    error: productsError,
+  } = useProducts();
   const [wishlistSlugs, setWishlistSlugs] = useState([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
+    if (productsLoading) {
+      return;
+    }
     const timeoutId = window.setTimeout(() => {
       try {
         const saved = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
@@ -27,15 +35,12 @@ export function WishlistProvider({ children }) {
           }
 
           if (Array.isArray(parsed)) {
-            const validSlugs = [
-              ...new Set(
-                parsed.filter(
-                  (slug) =>
-                    typeof slug === "string" &&
-                    products.some((product) => product.slug === slug),
-                ),
+            const validSlugs = [...new Set(
+              parsed.filter((slug) =>
+                typeof slug === "string" &&
+                (productsError || products.some((product) => product.slug === slug)),
               ),
-            ];
+            )];
             setWishlistSlugs(validSlugs);
           } else if (parsed !== undefined) {
             console.error("Saved wishlist data must be an array.");
@@ -50,7 +55,7 @@ export function WishlistProvider({ children }) {
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
-  }, []);
+  }, [products, productsError, productsLoading]);
 
   useEffect(() => {
     if (isHydrated) {
@@ -70,7 +75,7 @@ export function WishlistProvider({ children }) {
   }
 
   function toggleWishlist(slug) {
-    if (!products.some((product) => product.slug === slug)) {
+    if (!productsError && !products.some((product) => product.slug === slug)) {
       throw new RangeError(`Unknown product slug "${slug}".`);
     }
 

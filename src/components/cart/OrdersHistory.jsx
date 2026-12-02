@@ -41,6 +41,10 @@ export function OrdersHistory() {
     const timeoutId = window.setTimeout(() => {
       try {
         const raw = window.localStorage.getItem(ORDERS_STORAGE_KEY);
+        const orderId = new URLSearchParams(window.location.search).get("id");
+        if (orderId) {
+          setSearchTerm(orderId);
+        }
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
@@ -86,7 +90,7 @@ export function OrdersHistory() {
   if (!isHydrated) {
     return (
       <section className="site-container min-h-[55vh] py-16" role="status">
-        Loading your orders…
+        Loading order history…
       </section>
     );
   }
@@ -99,12 +103,11 @@ export function OrdersHistory() {
             <p className="font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
               Rupayon · Order Tracker
             </p>
-            <h1 className="mt-1 font-display text-display-md font-semibold text-on-surface">
-              Your Orders
+            <h1 className="mt-1 font-display text-headline-lg font-semibold text-on-surface sm:text-display-md">
+              Track an Order
             </h1>
             <p className="mt-2 font-sans text-body-md text-on-surface-variant">
-              View recent orders placed on this device and track packaging
-              progress.
+              Search for an order ID or phone number in this browser’s order history.
             </p>
           </div>
 
@@ -118,7 +121,7 @@ export function OrdersHistory() {
                 aria-label="Filter orders by order ID or phone"
                 className="w-full rounded-full border border-outline-variant bg-surface-container-lowest py-2.5 pl-10 pr-4 font-sans text-body-sm text-on-surface outline-none focus:border-primary"
                 onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Search RUP-2026-... or phone"
+                placeholder="Order ID or phone number"
                 type="search"
                 value={searchTerm}
               />

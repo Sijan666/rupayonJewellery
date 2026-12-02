@@ -161,6 +161,7 @@ export function CartDrawer() {
                         <QuantityStepper
                           decreaseLabel={`Decrease quantity of ${item.title}`}
                           increaseLabel={`Increase quantity of ${item.title}`}
+                          max={Number.isInteger(item.stock) ? item.stock : 10}
                           min={0}
                           onChange={(qty) => setItemQuantity(itemKey, qty)}
                           size="sm"

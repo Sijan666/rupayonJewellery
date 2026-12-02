@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { products } from "@/constants/shop";
+import { fetchJewelleryProducts } from "@/lib/dummyjson";
 import { siteConfig } from "@/constants/site";
 
 const paymentMethods = {
@@ -31,6 +31,17 @@ export async function POST(request) {
 
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return Response.json({ error: "Order details are required." }, { status: 400 });
+  }
+
+  let products;
+  try {
+    products = await fetchJewelleryProducts();
+  } catch (error) {
+    console.error("Could not load products while validating an order.", error);
+    return Response.json(
+      { error: "The jewellery catalogue is temporarily unavailable." },
+      { status: 502 },
+    );
   }
 
   const customer = payload.customer;
@@ -94,7 +105,7 @@ export async function POST(request) {
         !product ||
         !Number.isInteger(item.quantity) ||
         item.quantity < 1 ||
-        item.quantity > 10
+        item.quantity > product.stock
       ) {
         errors.items = "Order items must use available products and quantities.";
         break;
@@ -136,7 +147,7 @@ export async function POST(request) {
     payload.giftWrap && subtotal < siteConfig.freeDeliveryThreshold ? 80 : 0;
   const now = new Date().toISOString();
   const order = {
-    orderId: `RUP-${new Date(now).getFullYear()}-${randomUUID().toUpperCase()}`,
+    orderId: `RUP-${new Date(now).getFullYear()}-${randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`,
     createdAt: now,
     updatedAt: now,
     status: "received",

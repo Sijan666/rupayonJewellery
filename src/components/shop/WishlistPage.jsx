@@ -28,7 +28,7 @@ export function WishlistPage() {
             <p className="font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
               Rupayon · Saved Pieces
             </p>
-            <h1 className="mt-1 font-display text-display-md font-semibold text-on-surface">
+            <h1 className="mt-1 font-display text-headline-lg font-semibold text-on-surface sm:text-display-md">
               Your Wishlist
             </h1>
             <p className="mt-2 font-sans text-body-md text-on-surface-variant">
@@ -61,7 +61,7 @@ export function WishlistPage() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-space-lg lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 min-[375px]:grid-cols-2 sm:gap-space-lg lg:grid-cols-3 xl:grid-cols-4">
             {wishlistItems.map((product, index) => (
               <ProductCard
                 key={product.slug}
