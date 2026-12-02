@@ -1,7 +1,7 @@
 const DUMMYJSON_BASE_URL = "https://dummyjson.com/products";
 const PRODUCT_CATEGORIES = ["womens-jewellery", "womens-watches"];
 const USD_TO_BDT_RATE = 110;
-const FALLBACK_IMAGE = "/images/jewellery-set.jpg";
+const FALLBACK_IMAGE = "/images/hero-editorial.jpg";
 
 function toSafeNumber(value, fallback = 0) {
   if (value == null || value === "") {
