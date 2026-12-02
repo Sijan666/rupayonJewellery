@@ -75,8 +75,11 @@ export function WishlistProvider({ children }) {
   }
 
   function toggleWishlist(slug) {
-    if (!productsError && !products.some((product) => product.slug === slug)) {
-      throw new RangeError(`Unknown product slug "${slug}".`);
+    if (
+      typeof slug !== "string" ||
+      (!productsError && !products.some((product) => product.slug === slug))
+    ) {
+      return;
     }
 
     setWishlistSlugs((current) =>

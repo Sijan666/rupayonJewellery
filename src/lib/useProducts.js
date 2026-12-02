@@ -2,52 +2,83 @@
 
 import { useEffect, useState } from "react";
 
+const CACHE_TTL_MS = 5 * 60 * 1000;
 let productCache;
+let productCacheTimestamp = 0;
 let productRequest;
 
+function hasFreshCache() {
+  return Boolean(productCache) && Date.now() - productCacheTimestamp < CACHE_TTL_MS;
+}
+
+function fetchProductsFromApi() {
+  if (!productRequest) {
+    productRequest = fetch("/api/products", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load the jewellery catalogue.");
+        }
+        if (!Array.isArray(data?.products)) {
+          throw new Error("The jewellery catalogue returned an invalid response.");
+        }
+        productCache = data.products;
+        productCacheTimestamp = Date.now();
+        return data.products;
+      })
+      .finally(() => {
+        productRequest = null;
+      });
+  }
+  return productRequest;
+}
+
 export function useProducts() {
-  const [products, setProducts] = useState(productCache || []);
-  const [isLoading, setIsLoading] = useState(!productCache);
+  const [products, setProducts] = useState(() => (hasFreshCache() ? productCache : []));
+  const [isLoading, setIsLoading] = useState(() => !hasFreshCache());
   const [error, setError] = useState("");
+  const [reloadTick, setReloadTick] = useState(0);
+
+  function retry() {
+    productCache = undefined;
+    productCacheTimestamp = 0;
+    setIsLoading(true);
+    setError("");
+    setReloadTick((tick) => tick + 1);
+  }
 
   useEffect(() => {
-    if (productCache) {
+    if (hasFreshCache()) {
       return;
     }
 
-    if (!productRequest) {
-      productRequest = fetch("/api/products", { cache: "no-store" })
-        .then(async (response) => {
-          const data = await response.json();
-          if (!response.ok) {
-            throw new Error(data.error || "Could not load the jewellery catalogue.");
-          }
-          if (!Array.isArray(data?.products)) {
-            throw new Error("The jewellery catalogue returned an invalid response.");
-          }
-          return data.products;
-        })
-        .catch((requestError) => {
-          productRequest = null;
-          throw requestError;
-        });
-    }
-
-    productRequest
+    let cancelled = false;
+    fetchProductsFromApi()
       .then((items) => {
-        productCache = items;
-        setProducts(items);
-        setError("");
+        if (!cancelled) {
+          setProducts(items);
+          setError("");
+        }
       })
       .catch((requestError) => {
-        setError(
-          requestError instanceof Error
-            ? requestError.message
-            : "Could not load the jewellery catalogue.",
-        );
+        if (!cancelled) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Could not load the jewellery catalogue.",
+          );
+        }
       })
-      .finally(() => setIsLoading(false));
-  }, []);
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      });
 
-  return { products, isLoading, error };
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadTick]);
+
+  return { products, isLoading, error, retry };
 }

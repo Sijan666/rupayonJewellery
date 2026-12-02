@@ -24,7 +24,7 @@ const priceRanges = [
 export function ShopCatalog() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { products, isLoading, error } = useProducts();
+  const { products, isLoading, error, retry } = useProducts();
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const category = categories.some(
@@ -51,6 +51,28 @@ export function ShopCatalog() {
     );
     return () => window.clearTimeout(timeoutId);
   }, [queryParam]);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed === queryParam) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (!trimmed) {
+        params.delete("q");
+      } else {
+        params.set("q", trimmed);
+      }
+      const queryString = params.toString();
+      router.replace(queryString ? `/shop?${queryString}` : "/shop", {
+        scroll: false,
+      });
+    }, 300);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [searchQuery, queryParam, searchParams, router]);
 
   function updateParam(key, value, defaultValue) {
     const params = new URLSearchParams(searchParams.toString());
@@ -122,11 +144,7 @@ export function ShopCatalog() {
             <Icon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant" name="search" />
             <input
               className="w-full rounded-full border border-outline-variant bg-surface-container-lowest py-3 pl-10 pr-4 font-sans text-body-sm text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
-              onChange={(event) => {
-                const value = event.target.value;
-                setSearchQuery(value);
-                updateParam("q", value.trim(), "");
-              }}
+              onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search products"
               type="search"
               value={searchQuery}
@@ -187,7 +205,7 @@ export function ShopCatalog() {
         ) : error ? (
           <div className="rounded-3xl border border-outline-variant bg-surface-container-lowest px-6 py-12 text-center">
             <p className="font-sans text-body-md text-on-surface-variant">{error}</p>
-            <Button className="mt-5" onClick={() => window.location.reload()} variant="secondary">
+            <Button className="mt-5" onClick={retry} variant="secondary">
               Try again
             </Button>
           </div>

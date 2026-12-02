@@ -14,7 +14,13 @@ const trendingTerms = ["Earring", "Crystal", "Watch"];
 export function SearchModal({ isOpen, onClose }) {
   const { products } = useProducts();
   const [query, setQuery] = useState("");
-  const modalRef = useModalAccessibility({ enabled: isOpen, onClose });
+
+  function handleClose() {
+    setQuery("");
+    onClose();
+  }
+
+  const modalRef = useModalAccessibility({ enabled: isOpen, onClose: handleClose });
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -25,11 +31,10 @@ export function SearchModal({ isOpen, onClose }) {
       .filter(
         (product) =>
           product.title?.toLowerCase().includes(q) ||
+          product.description?.toLowerCase().includes(q) ||
+          product.brand?.toLowerCase().includes(q) ||
           product.categoryLabel?.toLowerCase().includes(q) ||
-          product.details?.toLowerCase().includes(q) ||
-          product.occasion?.toLowerCase().includes(q) ||
-          product.specs?.embellishments?.toLowerCase().includes(q) ||
-          product.specs?.plating?.toLowerCase().includes(q),
+          product.details?.toLowerCase().includes(q),
       )
       .slice(0, 6);
   }, [query, products]);
@@ -50,7 +55,7 @@ export function SearchModal({ isOpen, onClose }) {
       <div
         aria-hidden="true"
         className="fixed inset-0 bg-on-surface/50 backdrop-blur-xs"
-        onClick={onClose}
+        onClick={handleClose}
       />
 
       <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-drawer">
@@ -70,7 +75,7 @@ export function SearchModal({ isOpen, onClose }) {
           />
           <IconButton
             aria-label="Close search"
-            onClick={onClose}
+            onClick={handleClose}
             size="sm"
             variant="surface"
           >
@@ -115,7 +120,7 @@ export function SearchModal({ isOpen, onClose }) {
                   className="group flex items-center gap-3 rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-2.5 transition hover:border-primary/50 hover:shadow-peony-sm"
                   href={`/products/${product.id}`}
                   key={product.slug}
-                  onClick={onClose}
+                  onClick={handleClose}
                 >
                   <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-surface-container-low">
                     <Image
@@ -150,7 +155,7 @@ export function SearchModal({ isOpen, onClose }) {
                   ? `/shop?q=${encodeURIComponent(query.trim())}`
                   : "/shop"
               }
-              onClick={onClose}
+              onClick={handleClose}
             >
               <span>View all results in Shop</span>
               <Icon className="size-4" name="arrowRight" />

@@ -10,7 +10,7 @@ const categories = [
 ];
 
 export function CategorySection() {
-  const { products, isLoading } = useProducts();
+  const { products, isLoading, error } = useProducts();
 
   return (
     <section aria-labelledby="category-title" className="py-12 sm:py-16">
@@ -56,7 +56,11 @@ export function CategorySection() {
                   <span className="mt-1 block font-display text-headline-lg font-semibold">
                     {category.name}
                   </span>
-                  {isLoading ? <span className="text-body-sm">Loading collection…</span> : null}
+                  {isLoading ? (
+                    <span className="text-body-sm">Loading collection…</span>
+                  ) : error && !product ? (
+                    <span className="text-body-sm">Browse category</span>
+                  ) : null}
                 </span>
               </Link>
             );
