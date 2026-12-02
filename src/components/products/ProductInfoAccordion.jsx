@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 
-export function ProductInfoAccordion({ specifications }) {
+export function ProductInfoAccordion({ specifications = [] }) {
   const [openSection, setOpenSection] = useState("specs");
+  const specificationList = Array.isArray(specifications) ? specifications : [];
 
   const sections = [
     {
@@ -13,7 +14,7 @@ export function ProductInfoAccordion({ specifications }) {
       icon: "verified",
       content: (
         <dl className="divide-y divide-outline-variant/40">
-          {specifications.map((specification) => (
+          {specificationList.map((specification) => (
             <div
               className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-4 py-2.5 font-sans text-body-sm"
               key={specification.label}
