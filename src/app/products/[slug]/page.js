@@ -1,17 +1,23 @@
-import Image from "next/image";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProductGallery } from "@/components/products/ProductGallery";
+import { ProductInfoAccordion } from "@/components/products/ProductInfoAccordion";
 import { ProductPurchaseActions } from "@/components/products/ProductPurchaseActions";
-import { bestSellers } from "@/constants/shop";
+import { RelatedProducts } from "@/components/products/RelatedProducts";
+import { Badge } from "@/components/ui/Badge";
+import { Icon } from "@/components/ui/Icon";
+import { products } from "@/constants/shop";
+import { siteConfig } from "@/constants/site";
 import { formatPrice } from "@/lib/utils";
 
 export function generateStaticParams() {
-  return bestSellers.map((product) => ({ slug: product.slug }));
+  return products.map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const product = bestSellers.find((item) => item.slug === slug);
+  const product = products.find((item) => item.slug === slug);
 
   if (!product) {
     return { title: "Product not found" };
@@ -21,20 +27,52 @@ export async function generateMetadata({ params }) {
     title: product.title,
     description: product.description,
     openGraph: {
-      title: product.title,
+      title: `${product.title} | ${siteConfig.name}`,
+      description: product.description,
+      siteName: siteConfig.name,
+      locale: "en_BD",
+      type: "website",
+      images: [product.image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.title} | ${siteConfig.name}`,
       description: product.description,
       images: [product.image],
     },
   };
 }
 
-export default async function ProductPage({ params }) {
+export default function ProductPage({ params }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="site-container min-h-[60vh] py-16 font-sans text-body-md text-on-surface-variant">
+          Loading product details…
+        </div>
+      }
+    >
+      <ProductPageContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductPageContent({ params }) {
   const { slug } = await params;
-  const product = bestSellers.find((item) => item.slug === slug);
+  const product = products.find((item) => item.slug === slug);
 
   if (!product) {
     notFound();
   }
+
+  const relatedProducts = products
+    .filter((item) => item.slug !== product.slug)
+    .sort(
+      (a, b) =>
+        Number(b.category === product.category) -
+        Number(a.category === product.category),
+    )
+    .slice(0, 4);
 
   return (
     <div className="bg-surface py-10 sm:py-14">
@@ -42,11 +80,17 @@ export default async function ProductPage({ params }) {
         <nav aria-label="Breadcrumb" className="mb-8">
           <ol className="flex flex-wrap items-center gap-2 font-sans text-label-sm text-on-surface-variant">
             <li>
+              <Link className="cursor-pointer hover:text-primary" href="/shop">
+                Shop
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
               <Link
                 className="cursor-pointer hover:text-primary"
-                href="/#bestsellers"
+                href={`/shop?category=${product.category}`}
               >
-                The Collection
+                {product.categoryLabel}
               </Link>
             </li>
             <li aria-hidden="true">/</li>
@@ -57,23 +101,15 @@ export default async function ProductPage({ params }) {
         </nav>
 
         <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-16">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-outline-variant/50 bg-surface-container-low shadow-sm">
-            <Image
-              alt={product.title}
-              className="object-cover"
-              fill
-              priority
-              sizes="(min-width: 1024px) 48vw, 100vw"
-              src={product.image}
-            />
-            <span className="absolute left-4 top-4 rounded-sm bg-[#0B2B26] px-3 py-1.5 font-sans text-label-sm font-semibold uppercase tracking-widest text-primary-fixed">
-              {product.label}
-            </span>
-          </div>
+          <ProductGallery
+            images={product.gallery || [product.image]}
+            label={product.label}
+            title={product.title}
+          />
 
-          <div className="py-2 lg:py-8">
-            <p className="mb-3 font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
-              Rupayon · Curated jewellery
+          <div className="py-2 lg:py-4">
+            <p className="mb-2 font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
+              Rupayon · {product.categoryLabel} · {product.occasion}
             </p>
             <h1 className="font-display text-display-md font-semibold leading-tight text-on-surface">
               {product.title}
@@ -82,55 +118,58 @@ export default async function ProductPage({ params }) {
               {product.description}
             </p>
 
-            <div className="mt-7 border-y border-outline-variant/50 py-5">
-              <p className="font-display text-headline-md font-semibold text-primary">
-                {formatPrice(product.price)}
-              </p>
-              <p className="mt-1 font-sans text-body-sm leading-relaxed text-on-surface-variant">
-                Sample price in Bangladeshi taka. Final prices and delivery
-                details will be confirmed before launch.
+            <div className="mt-6 border-y border-outline-variant/50 py-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-display text-headline-md font-semibold text-primary">
+                  {formatPrice(product.price)}
+                </p>
+                <Badge className="px-3 py-1 tracking-wider" variant="soft">
+                  <Icon className="size-3.5" name="check" />
+                  <span>In stock · Ready to ship</span>
+                </Badge>
+              </div>
+              <p className="mt-2 font-sans text-body-sm text-on-surface-variant">
+                Includes complimentary keepsake pouch · Free delivery on orders
+                over ৳2,000.
               </p>
             </div>
 
             <ProductPurchaseActions product={product} />
 
-            <div className="mt-8 rounded-sm border border-primary-container/35 bg-surface-container-low p-4">
-              <p className="font-sans text-body-sm leading-relaxed text-on-surface-variant">
-                This is a checkout preview. Adding an item to your bag does not
-                place an order or collect payment.
-              </p>
+            <div className="mt-8 grid gap-3 rounded-2xl border border-outline-variant/60 bg-surface-container-low/70 p-4 sm:grid-cols-2">
+              <div className="flex items-start gap-2.5">
+                <Icon className="mt-0.5 size-4 shrink-0 text-primary" name="truck" />
+                <div className="font-sans text-body-sm">
+                  <p className="font-semibold text-on-surface">Fast Delivery</p>
+                  <p className="text-on-surface-variant">
+                    Dhaka 24–48h · Outside 2–4 days
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Icon className="mt-0.5 size-4 shrink-0 text-primary" name="gift" />
+                <div className="font-sans text-body-sm">
+                  <p className="font-semibold text-on-surface">Gift Ready</p>
+                  <p className="text-on-surface-variant">
+                    Optional ribbon box & gift note
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div className="mt-9">
-              <h2 className="mb-3 font-display text-headline-sm font-semibold text-on-surface">
-                Product details
-              </h2>
-              <dl className="divide-y divide-outline-variant/40 border-y border-outline-variant/40">
-                {product.specifications.map((specification) => (
-                  <div
-                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-4 py-3 font-sans text-body-sm"
-                    key={specification.label}
-                  >
-                    <dt className="text-on-surface-variant">
-                      {specification.label}
-                    </dt>
-                    <dd className="font-medium text-on-surface">
-                      {specification.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            <ProductInfoAccordion specifications={product.specifications} />
 
             <Link
               className="mt-7 inline-flex cursor-pointer items-center gap-2 font-sans text-label-md font-semibold uppercase tracking-wider text-primary hover:underline"
-              href="/#bestsellers"
+              href="/shop"
             >
               <span aria-hidden="true">←</span>
-              Continue browsing
+              Back to Shop All
             </Link>
           </div>
         </div>
+
+        <RelatedProducts products={relatedProducts} />
       </div>
     </div>
   );
