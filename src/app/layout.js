@@ -2,6 +2,8 @@ import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { Header } from "@/components/common/Header";
 import { Footer } from "@/components/common/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
+import { CartDrawer } from "@/components/cart/CartDrawer";
+import { WishlistProvider } from "@/components/shop/WishlistProvider";
 import { siteConfig } from "@/constants/site";
 import "./globals.css";
 
@@ -35,11 +37,20 @@ export const metadata = {
     siteName: siteConfig.name,
     locale: "en_BD",
     type: "website",
+    images: [
+      {
+        url: siteConfig.socialImage,
+        width: 1200,
+        height: 1600,
+        alt: "Rupayon Jewellery Peony & Lavender Edit",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
+    images: [siteConfig.socialImage],
   },
 };
 
@@ -49,17 +60,20 @@ export default function RootLayout({ children }) {
       <body className="min-h-full bg-surface font-sans text-on-surface antialiased">
         <a
           href="#main-content"
-          className="sr-only z-[60] rounded bg-white px-4 py-2 text-on-surface focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-[60] rounded bg-surface-bright px-4 py-2 text-on-surface focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to content
         </a>
-        <CartProvider>
-          <Header />
-          <main id="main-content" className="pt-20 sm:pt-[6.75rem]">
-            {children}
-          </main>
-          <Footer />
-        </CartProvider>
+        <WishlistProvider>
+          <CartProvider>
+            <Header />
+            <main id="main-content" className="pt-20 sm:pt-[6.75rem]">
+              {children}
+            </main>
+            <Footer />
+            <CartDrawer />
+          </CartProvider>
+        </WishlistProvider>
       </body>
     </html>
   );

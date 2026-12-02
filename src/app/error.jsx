@@ -26,7 +26,7 @@ export default function ErrorBoundary({ error, reset }) {
             <Button
               as={Link}
               href="/"
-              className="border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low"
+              variant="outline"
             >
               Go Home
             </Button>
