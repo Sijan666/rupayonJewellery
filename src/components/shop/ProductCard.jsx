@@ -23,7 +23,7 @@ export function ProductCard({ product, onQuickView, eagerImage = false }) {
   const wishlisted = isWishlisted(product.slug);
 
   function handleQuickAdd() {
-    addItem(product, 1, product.finishes?.[0]);
+    addItem(product, 1);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1400);
   }
@@ -117,11 +117,6 @@ export function ProductCard({ product, onQuickView, eagerImage = false }) {
               </p>
             ) : null}
           </div>
-          {product.finishes?.length > 1 ? (
-            <p className="font-sans text-[11px] text-on-surface-variant">
-              {product.finishes.length} finishes
-            </p>
-          ) : null}
         </div>
 
         <Button

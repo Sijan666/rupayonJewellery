@@ -14,9 +14,6 @@ import { formatPrice } from "@/lib/utils";
 export function ProductPurchaseActions({ product }) {
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
-  const [selectedFinish, setSelectedFinish] = useState(
-    product.finishes?.[0] || "Standard",
-  );
   const { addItem, giftWrap, setGiftWrap, isHydrated } = useCart();
   const {
     isHydrated: isWishlistHydrated,
@@ -27,49 +24,21 @@ export function ProductPurchaseActions({ product }) {
   const saved = isWishlisted(product.slug);
 
   function handleAddToBag() {
-    addItem(product, quantity, selectedFinish);
+    addItem(product, quantity);
   }
 
   function handleBuyNow() {
-    addItem(product, quantity, selectedFinish, { openCart: false });
+    addItem(product, quantity, undefined, { openCart: false });
     router.push("/checkout");
   }
 
   const whatsappText = encodeURIComponent(
-    `Hello Rupayon Jewellery! I'd like to order "${product.title}" (${selectedFinish}, Qty: ${quantity}) - ${formatPrice(product.price * quantity)}.`,
+    `Hello Rupayon Jewellery! I'd like to order "${product.title}" (Qty: ${quantity}) - ${formatPrice(product.price * quantity)}.`,
   );
   const whatsappUrl = `https://wa.me/${siteConfig.whatsappNumber}?text=${whatsappText}`;
 
   return (
     <div className="mt-7 space-y-5">
-      {product.finishes?.length ? (
-        <div>
-          <p className="mb-2.5 font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface">
-            Finish:{" "}
-            <span className="font-normal text-on-surface-variant">
-              {selectedFinish}
-            </span>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {product.finishes.map((finish) => {
-              const active = finish === selectedFinish;
-              return (
-                <button
-                  className={`rounded-full border border-primary bg-primary px-4 py-2 font-sans text-label-sm font-semibold text-on-primary shadow-xs transition-all duration-300 ease-in-out hover:bg-surface-bright hover:text-primary hover:shadow-peony-sm active:scale-[0.98] ${
-                    active ? "ring-2 ring-primary/40 ring-offset-2" : "opacity-90 hover:opacity-100"
-                  }`}
-                  key={finish}
-                  onClick={() => setSelectedFinish(finish)}
-                  type="button"
-                >
-                  {finish}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-3">
           <span className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface">

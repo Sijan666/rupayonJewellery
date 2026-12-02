@@ -14,9 +14,6 @@ import { formatPrice } from "@/lib/utils";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
 export function QuickViewModal({ product, onClose }) {
-  const [selectedFinish, setSelectedFinish] = useState(
-    product?.finishes?.[0] || "Standard",
-  );
   const [quantity, setQuantity] = useState(1);
   const { addItem, isHydrated } = useCart();
   const {
@@ -36,7 +33,7 @@ export function QuickViewModal({ product, onClose }) {
   const saved = isWishlisted(product.slug);
 
   function handleAddToBag() {
-    addItem(product, quantity, selectedFinish);
+    addItem(product, quantity);
     onClose();
   }
 
@@ -96,34 +93,6 @@ export function QuickViewModal({ product, onClose }) {
             <p className="mt-3 font-sans text-body-sm leading-relaxed text-on-surface-variant">
               {product.description}
             </p>
-
-            {product.finishes?.length ? (
-              <div className="mt-5">
-                <p className="mb-2 font-sans text-label-sm font-semibold uppercase tracking-wider text-on-surface">
-                  Finish:{" "}
-                  <span className="font-normal text-on-surface-variant">
-                    {selectedFinish}
-                  </span>
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {product.finishes.map((finish) => {
-                    const active = finish === selectedFinish;
-                    return (
-                      <button
-                        className={`rounded-full border border-primary bg-primary px-3.5 py-1.5 font-sans text-label-sm font-medium text-on-primary shadow-xs transition-all duration-300 ease-in-out hover:bg-surface-bright hover:text-primary hover:shadow-peony-sm active:scale-[0.98] ${
-                          active ? "ring-2 ring-primary/40 ring-offset-2" : "opacity-90 hover:opacity-100"
-                        }`}
-                        key={finish}
-                        onClick={() => setSelectedFinish(finish)}
-                        type="button"
-                      >
-                        {finish}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
 
             <div className="mt-5 flex items-center gap-3">
               <span className="font-sans text-label-sm font-semibold uppercase tracking-wider text-on-surface">
