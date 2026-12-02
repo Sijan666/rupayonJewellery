@@ -1,65 +1,90 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { bestSellers } from "@/constants/shop";
+import { products } from "@/constants/shop";
 
 const CartContext = createContext(null);
 const CART_STORAGE_KEY = "rupayon-shopping-bag";
+const GIFT_WRAP_STORAGE_KEY = "rupayon-gift-wrap";
+
+function getCartItemKey(slug, finish) {
+  return `${slug}::${finish || "Standard"}`;
+}
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [giftWrap, setGiftWrap] = useState(false);
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
-      const savedCart = window.localStorage.getItem(CART_STORAGE_KEY);
+      try {
+        const savedCart = window.localStorage.getItem(CART_STORAGE_KEY);
 
-      if (savedCart) {
-        let parsedCart;
+        if (savedCart) {
+          let parsedCart;
 
-        try {
-          parsedCart = JSON.parse(savedCart);
-        } catch (error) {
-          if (!(error instanceof SyntaxError)) {
-            throw error;
-          }
-
-          console.error("Saved shopping bag data is invalid JSON.", error);
-          window.localStorage.removeItem(CART_STORAGE_KEY);
-        }
-
-        if (Array.isArray(parsedCart)) {
-          const restoredItems = parsedCart.flatMap((item) => {
-            const product = bestSellers.find(
-              (candidate) => candidate.slug === item.slug,
-            );
-
-            if (
-              !product ||
-              !Number.isInteger(item.quantity) ||
-              item.quantity < 1
-            ) {
-              return [];
+          try {
+            parsedCart = JSON.parse(savedCart);
+          } catch (error) {
+            if (!(error instanceof SyntaxError)) {
+              throw error;
             }
 
-            return [{ ...product, quantity: item.quantity }];
-          });
-
-          if (restoredItems.length !== parsedCart.length) {
-            console.error(
-              "Invalid items were removed from the saved shopping bag.",
-            );
+            console.error("Saved shopping bag data is invalid JSON.", error);
+            window.localStorage.removeItem(CART_STORAGE_KEY);
           }
 
-          setItems(restoredItems);
-        } else if (parsedCart !== undefined) {
-          console.error("Saved shopping bag data must be an array.");
-          window.localStorage.removeItem(CART_STORAGE_KEY);
-        }
-      }
+          if (Array.isArray(parsedCart)) {
+            const restoredItems = parsedCart.flatMap((item) => {
+              if (!item || typeof item !== "object") {
+                return [];
+              }
 
-      setIsHydrated(true);
+              const product = products.find(
+                (candidate) => candidate.slug === item.slug,
+              );
+
+              if (
+                !product ||
+                !Number.isInteger(item.quantity) ||
+                item.quantity < 1
+              ) {
+                return [];
+              }
+
+              const defaultFinish = product.finishes?.[0] || "Standard";
+              const finish =
+                typeof item.finish === "string" &&
+                (product.finishes?.includes(item.finish) || !product.finishes)
+                  ? item.finish
+                  : defaultFinish;
+
+              return [
+                {
+                  ...product,
+                  finish,
+                  cartKey: getCartItemKey(product.slug, finish),
+                  quantity: item.quantity,
+                },
+              ];
+            });
+
+            setItems(restoredItems);
+          } else if (parsedCart !== undefined) {
+            console.error("Saved shopping bag data must be an array.");
+            window.localStorage.removeItem(CART_STORAGE_KEY);
+          }
+        }
+
+        setGiftWrap(window.localStorage.getItem(GIFT_WRAP_STORAGE_KEY) === "true");
+      } catch (error) {
+        console.error("Could not restore the shopping bag from storage.", error);
+      } finally {
+        setIsHydrated(true);
+      }
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
@@ -67,58 +92,115 @@ export function CartProvider({ children }) {
 
   useEffect(() => {
     if (isHydrated) {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      try {
+        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      } catch (error) {
+        console.error("Could not save the shopping bag to storage.", error);
+      }
     }
   }, [items, isHydrated]);
 
-  function addItem(product, quantity = 1) {
+  useEffect(() => {
+    if (isHydrated) {
+      try {
+        window.localStorage.setItem(GIFT_WRAP_STORAGE_KEY, String(giftWrap));
+      } catch (error) {
+        console.error("Could not save the gift-wrap preference to storage.", error);
+      }
+    }
+  }, [giftWrap, isHydrated]);
+
+  function openDrawer() {
+    setIsDrawerOpen(true);
+  }
+
+  function closeDrawer() {
+    setIsDrawerOpen(false);
+  }
+
+  function addItem(product, quantity = 1, finish, options = { openCart: true }) {
     if (!Number.isInteger(quantity) || quantity < 1) {
       throw new RangeError("Cart quantity must be a positive whole number.");
     }
 
+    const resolvedFinish = finish || product.finishes?.[0] || "Standard";
+    const cartKey = getCartItemKey(product.slug, resolvedFinish);
+
     setItems((currentItems) => {
-      const existingItem = currentItems.find(
-        (item) => item.slug === product.slug,
-      );
+      const existingItem = currentItems.find((item) => item.cartKey === cartKey);
 
       if (existingItem) {
         return currentItems.map((item) =>
-          item.slug === product.slug
+          item.cartKey === cartKey
             ? { ...item, quantity: item.quantity + quantity }
             : item,
         );
       }
 
-      return [...currentItems, { ...product, quantity }];
+      return [
+        ...currentItems,
+        {
+          ...product,
+          finish: resolvedFinish,
+          cartKey,
+          quantity,
+        },
+      ];
     });
+
+    if (options?.openCart !== false) {
+      setIsDrawerOpen(true);
+    }
   }
 
-  function removeItem(slug) {
+  function removeItem(cartKeyOrSlug) {
     setItems((currentItems) =>
-      currentItems.filter((item) => item.slug !== slug),
+      currentItems.filter(
+        (item) => item.cartKey !== cartKeyOrSlug && item.slug !== cartKeyOrSlug,
+      ),
     );
   }
 
-  function setItemQuantity(slug, quantity) {
+  function setItemQuantity(cartKeyOrSlug, quantity) {
     if (!Number.isInteger(quantity)) {
       throw new RangeError("Cart quantity must be a whole number.");
     }
 
     if (quantity < 1) {
-      removeItem(slug);
+      removeItem(cartKeyOrSlug);
       return;
     }
 
     setItems((currentItems) =>
       currentItems.map((item) =>
-        item.slug === slug ? { ...item, quantity } : item,
+        item.cartKey === cartKeyOrSlug || item.slug === cartKeyOrSlug
+          ? { ...item, quantity }
+          : item,
       ),
     );
   }
 
+  function clearCart() {
+    setItems([]);
+    setGiftWrap(false);
+  }
+
   return (
     <CartContext.Provider
-      value={{ items, itemCount, addItem, removeItem, setItemQuantity, isHydrated }}
+      value={{
+        items,
+        itemCount,
+        addItem,
+        removeItem,
+        setItemQuantity,
+        clearCart,
+        isHydrated,
+        isDrawerOpen,
+        openDrawer,
+        closeDrawer,
+        giftWrap,
+        setGiftWrap,
+      }}
     >
       {children}
     </CartContext.Provider>

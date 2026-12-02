@@ -4,21 +4,154 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
+import { Button } from "@/components/ui/Button";
+import { FormField, inputClassName } from "@/components/ui/FormField";
+import { Icon } from "@/components/ui/Icon";
+import { siteConfig } from "@/constants/site";
 import { formatPrice, getCartSubtotal } from "@/lib/utils";
 
-const fieldClassName =
-  "mt-2 w-full rounded-sm border border-outline-variant/70 bg-surface px-4 py-3 font-sans text-body-md text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/15";
+const paymentMethods = [
+  {
+    id: "cod",
+    label: "Cash on Delivery",
+    note: "Pay in cash when your parcel arrives",
+  },
+  {
+    id: "bkash",
+    label: "bKash",
+    note: "Send payment & share TrxID on confirmation",
+  },
+  {
+    id: "nagad",
+    label: "Nagad",
+    note: "Quick mobile wallet transfer",
+  },
+];
 
 export function CheckoutPreview() {
-  const { items, itemCount, isHydrated } = useCart();
-  const [notice, setNotice] = useState("");
-  const subtotal = getCartSubtotal(items);
+  const { items, itemCount, giftWrap, clearCart, isHydrated } = useCart();
+  const [deliveryZone, setDeliveryZone] = useState("insideDhaka");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [giftNote, setGiftNote] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [storageWarning, setStorageWarning] = useState("");
+  const [customer, setCustomer] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    address: "",
+  });
+  const [orderConfirmation, setOrderConfirmation] = useState(null);
 
-  function handleSubmit(event) {
+  const subtotal = getCartSubtotal(items);
+  const freeDelivery = subtotal >= siteConfig.freeDeliveryThreshold;
+  const deliveryFee = freeDelivery
+    ? 0
+    : siteConfig.deliveryCharges[deliveryZone];
+  const giftWrapFee = giftWrap && !freeDelivery ? 80 : 0;
+  const grandTotal = subtotal + deliveryFee + giftWrapFee;
+
+  function buildWhatsappOrderUrl() {
+    const lines = [
+      "Hello Rupayon Jewellery! I would like to place an order:",
+      "",
+      ...items.map(
+        (item) =>
+          `• ${item.title} (${item.finish || "Standard"}) × ${item.quantity} = ${formatPrice(item.price * item.quantity)}`,
+      ),
+      "",
+      `Delivery: ${deliveryZone === "insideDhaka" ? "Inside Dhaka" : "Outside Dhaka"} (${deliveryFee === 0 ? "Free" : formatPrice(deliveryFee)})`,
+      `Payment: ${paymentMethods.find((m) => m.id === paymentMethod)?.label}`,
+      giftWrap ? `Gift Box: Yes${giftNote ? ` — Note: "${giftNote}"` : ""}` : "",
+      `Total: ${formatPrice(grandTotal)}`,
+      "",
+      customer.name ? `Name: ${customer.name}` : "",
+      customer.phone ? `Phone: ${customer.phone}` : "",
+      customer.address ? `Address: ${customer.address}` : "",
+    ].filter(Boolean);
+
+    return `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+  }
+
+  function handleWhatsappOrderClick(event) {
+    const form = event.currentTarget.closest("form");
+    if (!form?.reportValidity()) {
+      event.preventDefault();
+    }
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
-    setNotice(
-      "Checkout preview only: your details were not sent, no order was placed, and no payment was collected.",
-    );
+    setSubmitError("");
+    setStorageWarning("");
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer,
+          items: items.map(({ slug, finish, quantity }) => ({
+            slug,
+            finish,
+            quantity,
+          })),
+          deliveryZone,
+          paymentMethod,
+          giftWrap,
+          giftNote,
+        }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "We could not submit your order.");
+      }
+
+      const order = result.order;
+      let existingOrders = [];
+      let hasStorageWarning = false;
+      try {
+        const savedOrders = window.localStorage.getItem("rupayon-orders");
+        const parsedOrders = savedOrders ? JSON.parse(savedOrders) : [];
+        if (Array.isArray(parsedOrders)) {
+          existingOrders = parsedOrders;
+        } else {
+          console.error("Saved orders data must be an array.");
+          hasStorageWarning = true;
+        }
+      } catch (error) {
+        console.error("Could not read saved orders from storage.", error);
+        hasStorageWarning = true;
+      }
+
+      try {
+        window.localStorage.setItem(
+          "rupayon-orders",
+          JSON.stringify([order, ...existingOrders]),
+        );
+      } catch (error) {
+        console.error("Could not save the order to browser storage.", error);
+        hasStorageWarning = true;
+      }
+
+      if (hasStorageWarning) {
+        setStorageWarning(
+          "The order request was accepted, but this browser could not save its order history.",
+        );
+      }
+      setOrderConfirmation(order);
+      clearCart();
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "We could not submit your order. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   if (!isHydrated) {
@@ -33,6 +166,84 @@ export function CheckoutPreview() {
     );
   }
 
+  if (orderConfirmation) {
+    return (
+      <section className="site-container min-h-[55vh] py-14">
+        <div className="mx-auto max-w-2xl rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-6 text-center shadow-peony-md sm:p-10">
+          <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary-fixed text-primary">
+            <Icon className="size-7" name="check" />
+          </span>
+          <p className="font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
+            Order Request Recorded
+          </p>
+          <h1 className="mt-2 font-display text-display-md font-semibold text-on-surface">
+            Thank you, {orderConfirmation.name}!
+          </h1>
+          <p className="mt-3 font-sans text-body-md text-on-surface-variant">
+            Your reference number is{" "}
+            <span className="font-semibold text-primary">
+              {orderConfirmation.orderId}
+            </span>
+            . Our team will confirm dispatch details on{" "}
+            <span className="font-medium text-on-surface">
+              {orderConfirmation.phone}
+            </span>
+            .
+          </p>
+          <p className="mt-3 font-sans text-body-sm text-on-surface-variant">
+            Order status and timestamps are saved in this browser. Connect a
+            database to make order tracking available across devices.
+          </p>
+          {storageWarning ? (
+            <p
+              aria-live="polite"
+              className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-left font-sans text-body-sm text-amber-950"
+              role="status"
+            >
+              {storageWarning}
+            </p>
+          ) : null}
+
+          <dl className="mt-6 divide-y divide-outline-variant/40 rounded-2xl border border-outline-variant/50 bg-surface-container-low/50 px-5 text-left font-sans text-body-sm">
+            <div className="flex justify-between py-3">
+              <dt className="text-on-surface-variant">Items</dt>
+              <dd className="font-medium text-on-surface">
+                {orderConfirmation.itemCount}
+              </dd>
+            </div>
+            <div className="flex justify-between py-3">
+              <dt className="text-on-surface-variant">Delivery Zone</dt>
+              <dd className="font-medium text-on-surface">
+                {orderConfirmation.deliveryLabel}
+              </dd>
+            </div>
+            <div className="flex justify-between py-3">
+              <dt className="text-on-surface-variant">Payment Method</dt>
+              <dd className="font-medium text-on-surface">
+                {orderConfirmation.paymentLabel}
+              </dd>
+            </div>
+            <div className="flex justify-between py-3">
+              <dt className="font-semibold text-on-surface">Total</dt>
+              <dd className="font-bold text-primary">
+                {formatPrice(orderConfirmation.total)}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Button as={Link} href="/orders">
+              Track My Order
+            </Button>
+            <Button as={Link} href="/shop" variant="soft">
+              Continue Shopping
+            </Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (items.length === 0) {
     return (
       <section className="site-container min-h-[55vh] py-16">
@@ -40,14 +251,11 @@ export function CheckoutPreview() {
           Your bag is empty
         </h1>
         <p className="mt-4 font-sans text-body-md text-on-surface-variant">
-          Add a piece to your bag before opening the checkout preview.
+          Add a piece to your bag before proceeding to checkout.
         </p>
-        <Link
-          className="mt-8 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-wider text-white hover:bg-primary"
-          href="/#bestsellers"
-        >
+        <Button as={Link} className="mt-8" href="/shop" size="lg">
           Browse the collection
-        </Link>
+        </Button>
       </section>
     );
   }
@@ -55,115 +263,227 @@ export function CheckoutPreview() {
   return (
     <section className="site-container min-h-[55vh] py-12 lg:py-16">
       <p className="mb-2 font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
-        Rupayon · Checkout preview
+        Rupayon · Checkout
       </p>
       <h1 className="font-display text-display-md font-semibold text-on-surface">
-        Delivery details
+        Delivery &amp; payment details
       </h1>
       <p className="mt-3 max-w-2xl font-sans text-body-md leading-relaxed text-on-surface-variant">
-        Review your selected pieces and enter delivery details to preview the
-        checkout. This frontend demo does not send or store your information.
+        Complete your delivery address and choose your preferred Bangladesh
+        payment method.
       </p>
 
-      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_400px]">
         <form
-          className="space-y-5 rounded-sm border border-outline-variant/50 bg-surface-container-lowest p-5 sm:p-8"
+          className="space-y-6 rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-peony-sm sm:p-8"
           onSubmit={handleSubmit}
         >
           <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label
-                className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface"
-                htmlFor="checkout-name"
-              >
-                Full name
-              </label>
+            <FormField htmlFor="checkout-name" label="Full name">
               <input
                 autoComplete="name"
-                className={fieldClassName}
+                className={inputClassName}
                 id="checkout-name"
                 name="name"
+                onChange={(event) =>
+                  setCustomer((prev) => ({ ...prev, name: event.target.value }))
+                }
                 placeholder="Your name"
                 required
+                value={customer.name}
               />
-            </div>
-            <div>
-              <label
-                className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface"
-                htmlFor="checkout-phone"
-              >
-                Phone number
-              </label>
+            </FormField>
+
+            <FormField htmlFor="checkout-phone" label="Phone number">
               <input
                 autoComplete="tel"
-                className={fieldClassName}
+                className={inputClassName}
                 id="checkout-phone"
                 name="phone"
-                placeholder="+880"
+                onChange={(event) =>
+                  setCustomer((prev) => ({ ...prev, phone: event.target.value }))
+                }
+                placeholder="+880 1XXX-XXXXXX"
                 required
                 type="tel"
+                value={customer.phone}
               />
+            </FormField>
+          </div>
+
+          <FormField htmlFor="checkout-email" label="Email address" optional>
+            <input
+              autoComplete="email"
+              className={inputClassName}
+              id="checkout-email"
+              name="email"
+              onChange={(event) =>
+                setCustomer((prev) => ({ ...prev, email: event.target.value }))
+              }
+              placeholder="you@example.com"
+              type="email"
+              value={customer.email}
+            />
+          </FormField>
+
+          <FormField htmlFor="checkout-address" label="Full delivery address">
+            <textarea
+              autoComplete="street-address"
+              className={`${inputClassName} min-h-24 resize-y`}
+              id="checkout-address"
+              name="address"
+              onChange={(event) =>
+                setCustomer((prev) => ({
+                  ...prev,
+                  address: event.target.value,
+                }))
+              }
+              placeholder="House, road, area, district"
+              required
+              rows={3}
+              value={customer.address}
+            />
+          </FormField>
+
+          <div>
+            <p className="mb-2.5 font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface">
+              Delivery Zone
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                {
+                  id: "insideDhaka",
+                  title: "Inside Dhaka",
+                  eta: "24–48 hours",
+                  fee: siteConfig.deliveryCharges.insideDhaka,
+                },
+                {
+                  id: "outsideDhaka",
+                  title: "Outside Dhaka",
+                  eta: "2–4 business days",
+                  fee: siteConfig.deliveryCharges.outsideDhaka,
+                },
+              ].map((zone) => {
+                const active = deliveryZone === zone.id;
+                return (
+                  <button
+                    aria-pressed={active}
+                    className={`flex items-center justify-between rounded-xl border p-3.5 text-left transition ${
+                      active
+                        ? "border-primary bg-primary-fixed/40 ring-1 ring-primary"
+                        : "border-outline-variant bg-surface hover:border-primary/50"
+                    }`}
+                    key={zone.id}
+                    onClick={() => setDeliveryZone(zone.id)}
+                    type="button"
+                  >
+                    <span>
+                      <span className="block font-sans text-body-sm font-semibold text-on-surface">
+                        {zone.title}
+                      </span>
+                      <span className="block font-sans text-label-sm text-on-surface-variant">
+                        {zone.eta}
+                      </span>
+                    </span>
+                    <span className="font-sans text-body-sm font-bold text-primary">
+                      {freeDelivery ? "Free" : formatPrice(zone.fee)}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           <div>
-            <label
-              className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface"
-              htmlFor="checkout-email"
-            >
-              Email address <span className="font-normal normal-case">(optional)</span>
-            </label>
-            <input
-              autoComplete="email"
-              className={fieldClassName}
-              id="checkout-email"
-              name="email"
-              placeholder="you@example.com"
-              type="email"
-            />
+            <p className="mb-2.5 font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface">
+              Payment Method
+            </p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {paymentMethods.map((method) => {
+                const active = paymentMethod === method.id;
+                return (
+                  <button
+                    aria-pressed={active}
+                    className={`rounded-xl border p-3.5 text-left transition ${
+                      active
+                        ? "border-primary bg-primary-fixed/40 ring-1 ring-primary"
+                        : "border-outline-variant bg-surface hover:border-primary/50"
+                    }`}
+                    key={method.id}
+                    onClick={() => setPaymentMethod(method.id)}
+                    type="button"
+                  >
+                    <span className="block font-sans text-body-sm font-semibold text-on-surface">
+                      {method.label}
+                    </span>
+                    <span className="mt-1 block font-sans text-[11px] leading-snug text-on-surface-variant">
+                      {method.note}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div>
-            <label
-              className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface"
-              htmlFor="checkout-address"
-            >
-              Delivery address
-            </label>
-            <textarea
-              autoComplete="street-address"
-              className={`${fieldClassName} min-h-28 resize-y`}
-              id="checkout-address"
-              name="address"
-              placeholder="House, road, area, city"
-              required
-              rows={4}
-            />
-          </div>
-
-          <div className="rounded-sm border border-primary-container/35 bg-surface-container-low px-4 py-3 font-sans text-body-sm leading-relaxed text-on-surface-variant">
-            This frontend preview does not submit orders or payments. Displayed
-            prices and delivery details are provisional.
-          </div>
-
-          <button
-            className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-wider text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-auto"
-            type="submit"
+          <FormField
+            htmlFor="checkout-gift-note"
+            label="Gift card message"
+            optional
           >
-            Preview checkout
-          </button>
-          {notice ? (
-            <p
-              aria-live="polite"
-              className="font-sans text-body-sm leading-relaxed text-on-surface-variant"
-              role="status"
+            <input
+              className={inputClassName}
+              id="checkout-gift-note"
+              onChange={(event) => setGiftNote(event.target.value)}
+              placeholder="Write a personal note for your gift recipient..."
+              maxLength={300}
+              type="text"
+              value={giftNote}
+            />
+          </FormField>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Button
+              className="flex-1 sm:flex-none"
+              disabled={isSubmitting}
+              size="lg"
+              type="submit"
             >
-              {notice}
+              <span>
+                {isSubmitting
+                  ? "Submitting order…"
+                  : `Confirm Order · ${formatPrice(grandTotal)}`}
+              </span>
+              <Icon className="size-4" name="arrowRight" />
+            </Button>
+
+            {siteConfig.whatsappNumber ? (
+              <Button
+                as="a"
+                className="flex-1 sm:flex-none"
+                href={buildWhatsappOrderUrl()}
+                onClick={handleWhatsappOrderClick}
+                rel="noopener noreferrer"
+                size="lg"
+                target="_blank"
+                variant="lavender"
+              >
+                <Icon className="size-4" name="message" />
+                <span>Order via WhatsApp</span>
+              </Button>
+            ) : null}
+          </div>
+          {submitError ? (
+            <p
+              aria-live="assertive"
+              className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 font-sans text-body-sm font-medium text-red-900"
+              role="alert"
+            >
+              {submitError}
             </p>
           ) : null}
         </form>
 
-        <aside className="rounded-sm border border-outline-variant/50 bg-surface-container-lowest p-5 sm:p-6">
+        <aside className="rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-5 shadow-peony-sm sm:p-6">
           <h2 className="font-display text-headline-sm font-semibold text-on-surface">
             Your selection
           </h2>
@@ -172,8 +492,8 @@ export function CheckoutPreview() {
           </p>
           <div className="mt-5 divide-y divide-outline-variant/40 border-y border-outline-variant/40">
             {items.map((item) => (
-              <div className="flex gap-3 py-4" key={item.slug}>
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-sm bg-surface-container-low">
+              <div className="flex gap-3 py-4" key={item.cartKey || item.slug}>
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-surface-container-low">
                   <Image
                     alt={item.title}
                     className="object-cover"
@@ -186,6 +506,11 @@ export function CheckoutPreview() {
                   <p className="font-display text-sm font-semibold text-on-surface">
                     {item.title}
                   </p>
+                  {item.finish ? (
+                    <p className="font-sans text-[11px] text-on-surface-variant">
+                      {item.finish}
+                    </p>
+                  ) : null}
                   <p className="mt-1 font-sans text-body-sm text-on-surface-variant">
                     {item.quantity} × {formatPrice(item.price)}
                   </p>
@@ -196,13 +521,35 @@ export function CheckoutPreview() {
               </div>
             ))}
           </div>
-          <div className="mt-4 flex items-center justify-between font-sans text-body-md font-semibold text-on-surface">
-            <span>Subtotal</span>
-            <span>{formatPrice(subtotal)}</span>
+
+          <div className="mt-4 space-y-2 border-b border-outline-variant/40 pb-4 font-sans text-body-sm">
+            <div className="flex items-center justify-between text-on-surface-variant">
+              <span>Subtotal</span>
+              <span className="font-medium text-on-surface">
+                {formatPrice(subtotal)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-on-surface-variant">
+              <span>Delivery</span>
+              <span className="font-medium text-primary">
+                {deliveryFee === 0 ? "Free" : formatPrice(deliveryFee)}
+              </span>
+            </div>
+            {giftWrap ? (
+              <div className="flex items-center justify-between text-on-surface-variant">
+                <span>Ribbon gift box</span>
+                <span className="font-medium text-primary">
+                  {giftWrapFee === 0 ? "Free" : formatPrice(giftWrapFee)}
+                </span>
+              </div>
+            ) : null}
           </div>
-          <p className="mt-4 font-sans text-body-sm leading-relaxed text-on-surface-variant">
-            Sample prices only · Delivery is not connected
-          </p>
+
+          <div className="mt-4 flex items-center justify-between font-sans text-body-md font-bold text-on-surface">
+            <span>Total</span>
+            <span className="text-primary">{formatPrice(grandTotal)}</span>
+          </div>
+
           <Link
             className="mt-5 inline-block cursor-pointer font-sans text-label-md font-semibold uppercase tracking-wider text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
             href="/cart"
