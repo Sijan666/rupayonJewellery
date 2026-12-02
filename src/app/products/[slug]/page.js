@@ -73,6 +73,12 @@ async function ProductPageContent({ params }) {
         Number(a.category === product.category),
     )
     .slice(0, 4);
+  const specifications = Array.isArray(product.specifications)
+    ? product.specifications
+    : Object.entries(product.specs || {}).map(([label, value]) => ({
+        label,
+        value,
+      }));
 
   return (
     <div className="bg-surface py-10 sm:py-14">
@@ -102,7 +108,7 @@ async function ProductPageContent({ params }) {
 
         <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-16">
           <ProductGallery
-            images={product.gallery || [product.image]}
+            images={product.gallery || (product.image ? [product.image] : [])}
             label={product.label}
             title={product.title}
           />
@@ -157,7 +163,7 @@ async function ProductPageContent({ params }) {
               </div>
             </div>
 
-            <ProductInfoAccordion specifications={product.specifications} />
+            <ProductInfoAccordion specifications={specifications || []} />
 
             <Link
               className="mt-7 inline-flex cursor-pointer items-center gap-2 font-sans text-label-md font-semibold uppercase tracking-wider text-primary hover:underline"
