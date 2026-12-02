@@ -1,15 +1,23 @@
 import { siteConfig } from "@/constants/site";
-import { products } from "@/constants/shop";
+import { fetchJewelleryProducts } from "@/lib/dummyjson";
 
 /**
  * Generates dynamic sitemap for search engines
  * @returns {import('next').MetadataRoute.Sitemap}
  */
-export default function sitemap() {
+export default async function sitemap() {
+  let products = [];
+  try {
+    products = await fetchJewelleryProducts();
+  } catch (error) {
+    console.error("Could not load jewellery products for the sitemap.", error);
+  }
   const routes = [
     "",
     "/shop",
-    "/gift-guide",
+    "/about",
+    "/contact",
+    "/track-order",
     ...products.map((product) => `/products/${product.slug}`),
   ];
 

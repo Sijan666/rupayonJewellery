@@ -1,14 +1,20 @@
 import { cn } from "@/lib/utils";
 
-const unifiedButtonStyle =
-  "group relative overflow-hidden border border-primary bg-gradient-to-r from-primary to-primary-accent text-on-primary shadow-peony-cta hover:-translate-y-0.5 hover:text-primary hover:shadow-peony-md";
-
 const variantStyles = {
-  primary: unifiedButtonStyle,
-  outline: unifiedButtonStyle,
-  lavender: unifiedButtonStyle,
-  soft: unifiedButtonStyle,
-  white: unifiedButtonStyle,
+  primary:
+    "border border-primary bg-primary text-on-primary shadow-peony-cta hover:bg-primary-accent hover:shadow-peony-md",
+  secondary:
+    "border border-outline-variant bg-surface-bright text-on-surface hover:border-primary hover:text-primary hover:shadow-peony-sm",
+  outline:
+    "border border-outline-variant bg-transparent text-primary hover:border-primary hover:bg-primary-fixed/50",
+  lavender:
+    "border border-lavender bg-lavender text-on-primary shadow-lavender-sm hover:shadow-lavender-md",
+  soft:
+    "border border-primary-fixed-dim bg-primary-fixed text-primary hover:bg-primary-fixed-dim",
+  white:
+    "border border-outline-variant bg-surface-bright text-primary hover:shadow-peony-sm",
+  ghost:
+    "border border-transparent bg-transparent text-on-surface-variant hover:bg-surface-container-low hover:text-primary",
 };
 
 const sizeStyles = {
@@ -32,18 +38,14 @@ export const Button = ({
       type={Component === "button" ? type : undefined}
       onClick={onClick}
       className={cn(
-        "inline-flex cursor-pointer items-center justify-center rounded-full transition-all duration-300 ease-in-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:pointer-events-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex cursor-pointer items-center justify-center rounded-full transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:pointer-events-none disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50",
         variantStyles[variant] || variantStyles.primary,
         sizeStyles[size] || sizeStyles.md,
         className,
       )}
       {...props}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full bg-surface-bright opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100"
-      />
-      <span className="relative z-10 inline-flex items-center justify-center gap-2 whitespace-nowrap">
+      <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap">
         {children}
       </span>
     </Component>

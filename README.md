@@ -1,6 +1,9 @@
 # Rupayon Jewellery
 
-A feminine, luxury jewellery storefront built with the Next.js 16 App Router, React 19, and Tailwind CSS v4 in a **Peony Pink & Lavender Mist** design system.
+A Next.js App Router storefront for browsing DummyJSON women's jewellery and
+watches. Product catalogue data, details, ratings, reviews, and product images
+are loaded from DummyJSON. Display prices use an approximate USD-to-BDT rate of
+110 for this demo.
 
 ## Requirements
 
@@ -26,35 +29,20 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm start` | Run the production server |
 | `npm run check` | Run lint and a production build |
 
-## Storefront Routes & Structure
+## Routes
 
-```text
-src/
-  app/
-    page.js                Editorial boutique homepage
-    shop/page.js           Filterable catalog (category, occasion, budget, search, sort)
-    gift-guide/page.js     Budget-curated gifting edit & packaging perks
-    products/[slug]/       Multi-image gallery, finish variants, accordion & WhatsApp order
-    wishlist/page.js       Persistent wishlist favourites
-    cart/page.js           Full shopping bag with free delivery tracker & gift box toggle
-    checkout/page.js       Bangladesh delivery zones, COD/bKash/Nagad & order submission
-    orders/page.js         Browser-saved orders with timestamped status history
-    api/contact/route.js   Validated contact endpoint with optional Resend delivery
-    api/orders/route.js    Server-validated order creation and pricing
-  components/              Shared design-system primitives (ui/) and feature components
-  constants/               Store config (site.js) and product catalog (shop.js)
-```
+- `/` — editorial homepage, categories, featured products, and source reviews
+- `/shop` — live catalogue with category, price, search, and sort filters
+- `/products/[id]` — live product details, specifications, and reviews
+- `/cart` and `/checkout` — browser-persisted cart and demo order flow
+- `/track-order` — order history stored in the current browser
+- `/about` and `/contact` — store information and configured contact channels
 
-## Before production deployment
+## Configuration
 
-- Set `NEXT_PUBLIC_SITE_URL` to the canonical deployment URL and
-  `NEXT_PUBLIC_WHATSAPP_NUMBER` to the WhatsApp Business number in international
-  format. WhatsApp actions stay hidden until a number is configured.
-- Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `CONTACT_EMAIL` to enable email
-  delivery for contact enquiries. Without a Resend key, enquiries are accepted
-  in local-fallback mode and are not emailed.
-- Orders are validated server-side and saved in the customer's browser for the
-  local fallback. Connect a database-backed persistence adapter and a payment
-  gateway (SSLCommerz / bKash / Nagad) before using order tracking or payment
-  processing across devices in production.
-- Run `npm run check` before publishing.
+- `NEXT_PUBLIC_SITE_URL` — canonical deployment URL
+- `NEXT_PUBLIC_WHATSAPP_NUMBER` — WhatsApp number in international format
+- `NEXT_PUBLIC_CONTACT_EMAIL` — public contact email
+
+Orders are a local demo flow and are not persisted across devices. Connect a
+database and payment provider before production use.

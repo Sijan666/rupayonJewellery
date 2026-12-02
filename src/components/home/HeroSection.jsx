@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
@@ -5,14 +7,18 @@ import { Button } from "@/components/ui/Button";
 import { FloralWatermark } from "@/components/ui/FloralMotif";
 import { Icon } from "@/components/ui/Icon";
 import { formatPrice } from "@/lib/utils";
+import { useProducts } from "@/lib/useProducts";
 
 const heroTrust = [
-  { icon: "sparkles", label: "Curated for your glow" },
-  { icon: "heart", label: "Lightweight comfort" },
-  { icon: "gift", label: "Gift-ready keepsakes" },
+  { icon: "sparkles", label: "Live product catalogue" },
+  { icon: "eye", label: "Source-listed reviews" },
+  { icon: "check", label: "Current availability" },
 ];
 
 export function HeroSection() {
+  const { products } = useProducts();
+  const featuredProduct = products[0];
+
   return (
     <section
       className="relative overflow-hidden bg-gradient-to-b from-surface via-primary-fixed/25 to-lavender-light/35 py-space-xl lg:py-24"
@@ -36,34 +42,23 @@ export function HeroSection() {
               variant="glass"
             >
               <Icon className="size-3.5 text-primary" name="sparkles" />
-              <span>Peony &amp; Lavender Edit</span>
+              <span>Rupayon Jewellery</span>
             </Badge>
 
-            <h1 className="mb-space-md font-display text-display-md leading-[1.1] text-on-surface lg:text-display-lg">
-              A little colour,{" "}
+            <h1 className="mb-space-md font-display text-headline-lg leading-[1.1] text-on-surface sm:text-display-md lg:text-display-lg">
+              A little detail,{" "}
               <span className="bg-gradient-to-r from-primary to-lavender bg-clip-text font-normal italic text-transparent">
                 a lot
               </span>{" "}
-              of sparkle.
+              lasting style.
             </h1>
             <p className="mb-space-lg max-w-xl font-sans text-body-lg leading-relaxed text-on-surface-variant">
-              Discover expressive, feminine jewellery with playful pastels,
-              artisan-inspired details, and effortless charm for everyday wear,
-              festive celebrations, and thoughtful gifting.
+              Explore jewellery and watches selected from a live product catalogue, with clear details and customer reviews.
             </p>
 
             <div className="mb-space-xl flex w-full flex-wrap items-center gap-space-md sm:w-auto">
               <Button as={Link} href="/shop" size="lg">
-                <span>Explore Collection</span>
-                <Icon className="size-4" name="arrowUpRight" />
-              </Button>
-              <Button
-                as={Link}
-                href="/shop?occasion=Bridal%20%26%20Biye"
-                size="lg"
-                variant="soft"
-              >
-                <span>Bridal &amp; Festive Edit</span>
+                <span>Shop the collection</span>
                 <Icon className="size-4" name="arrowUpRight" />
               </Button>
             </div>
@@ -109,10 +104,10 @@ export function HeroSection() {
               </span>
               <span>
                 <span className="block font-sans text-label-sm uppercase tracking-widest text-primary-fixed">
-                  Made for your moments
+                  A considered edit
                 </span>
                 <span className="font-display text-sm font-semibold tracking-wide">
-                  Pretty finishing touches
+                  Jewellery, made discoverable
                 </span>
               </span>
             </div>
@@ -120,32 +115,36 @@ export function HeroSection() {
             <div className="absolute right-3 top-10 hidden items-center gap-2 rounded-full border border-outline-variant/80 bg-surface-bright/90 px-4 py-2 shadow-lg backdrop-blur-md sm:flex">
               <span className="size-2 animate-pulse rounded-full bg-primary" />
               <span className="font-sans text-label-sm font-medium uppercase tracking-wider text-on-surface">
-                Wearable little treasures
+                Live product details
               </span>
             </div>
 
             <Link
-              className="group absolute -right-2 bottom-14 hidden items-center gap-3 rounded-2xl border border-outline-variant/80 bg-surface-bright/92 p-2.5 pr-4 shadow-lavender-md backdrop-blur-md transition hover:-translate-y-0.5 hover:border-primary/50 sm:flex"
-              href="/products/pearl-garden-statement-choker"
+              className="group absolute -right-2 bottom-14 hidden items-center gap-3 rounded-2xl border border-outline-variant/80 bg-surface-bright/92 p-2.5 pr-4 shadow-lavender-md backdrop-blur-md transition hover:border-primary/50 sm:flex"
+              href={featuredProduct ? `/products/${featuredProduct.id}` : "/shop"}
             >
-              <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-surface-container-low">
-                <Image
-                  alt="Pearl Garden Statement Choker"
-                  className="object-cover"
-                  fill
-                  sizes="48px"
-                  src="/images/jewellery-set.jpg"
-                />
-              </span>
+              {featuredProduct ? (
+                <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-surface-container-low">
+                  <Image
+                    alt={featuredProduct.title}
+                    className="object-cover"
+                    fill
+                    sizes="48px"
+                    src={featuredProduct.image}
+                  />
+                </span>
+              ) : null}
               <span>
                 <span className="block font-sans text-[10px] font-semibold uppercase tracking-wider text-primary">
                   Featured Pick
                 </span>
-                <span className="block font-display text-sm font-semibold text-on-surface group-hover:text-primary">
-                  Pearl Garden Choker
+                <span className="block max-w-40 truncate font-display text-sm font-semibold text-on-surface group-hover:text-primary">
+                  {featuredProduct?.title || "Explore the collection"}
                 </span>
                 <span className="block font-sans text-label-sm font-bold text-on-surface-variant">
-                  {formatPrice(2450)}
+                  {featuredProduct
+                    ? `View product · ${formatPrice(featuredProduct.price)}`
+                    : "Live collection"}
                 </span>
               </span>
             </Link>

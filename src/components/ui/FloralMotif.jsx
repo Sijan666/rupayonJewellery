@@ -1,41 +1,5 @@
 import { cn } from "@/lib/utils";
 
-export function FloralDivider({ className = "" }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn("flex items-center justify-center gap-3 py-2", className)}
-    >
-      <span className="h-px w-12 bg-gradient-to-r from-transparent via-primary/40 to-lavender/70 sm:w-24" />
-      <svg
-        viewBox="0 0 64 24"
-        fill="none"
-        className="h-5 w-14 text-primary/75"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M32 3C33.8 7.8 37.5 10.6 42.5 12C37.5 13.4 33.8 16.2 32 21C30.2 16.2 26.5 13.4 21.5 12C26.5 10.6 30.2 7.8 32 3Z"
-          stroke="currentColor"
-          strokeWidth="1.15"
-          strokeLinejoin="round"
-        />
-        <circle cx="32" cy="12" r="2.2" fill="currentColor" fillOpacity="0.55" />
-        <path
-          d="M19 12C15.5 9.8 11.5 9.8 8 12C11.5 14.2 15.5 14.2 19 12Z"
-          stroke="currentColor"
-          strokeWidth="1"
-        />
-        <path
-          d="M45 12C48.5 9.8 52.5 9.8 56 12C52.5 14.2 48.5 14.2 45 12Z"
-          stroke="currentColor"
-          strokeWidth="1"
-        />
-      </svg>
-      <span className="h-px w-12 bg-gradient-to-l from-transparent via-lavender/40 to-primary/70 sm:w-24" />
-    </div>
-  );
-}
-
 export function FloralWatermark({ className = "" }) {
   return (
     <svg

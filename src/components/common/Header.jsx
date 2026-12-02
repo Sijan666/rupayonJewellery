@@ -52,7 +52,7 @@ export function Header() {
       <div className="hidden h-7 items-center justify-center gap-2 bg-gradient-to-r from-primary via-primary-accent to-lavender px-4 text-on-primary sm:flex">
         <Icon className="size-3 text-primary-fixed" name="sparkles" />
         <p className="font-sans text-[10px] font-medium uppercase tracking-[0.22em]">
-          Nationwide Cash on Delivery · Free shipping over ৳3,000
+          Jewellery and watches, thoughtfully selected
         </p>
         <Icon className="size-3 text-primary-fixed" name="sparkles" />
       </div>
@@ -111,6 +111,7 @@ export function Header() {
         <div className="flex items-center justify-self-end gap-1.5 sm:gap-2.5">
           <IconButton
             aria-label="Open jewellery search"
+            className="hidden min-[360px]:inline-flex"
             onClick={() => {
               closeMenu();
               setSearchOpen(true);
@@ -164,6 +165,7 @@ export function Header() {
       >
         {siteConfig.navLinks.map((item) => (
           <Link
+            aria-current={isNavActive(item.href) ? "page" : undefined}
             className="block border-b border-outline-variant/30 py-3.5 font-sans text-label-md font-medium uppercase tracking-[0.12em] text-on-surface-variant last:border-b-0 hover:text-primary"
             href={item.href}
             key={item.href}
@@ -172,6 +174,16 @@ export function Header() {
             {item.label}
           </Link>
         ))}
+        <button
+        className="block w-full border-b border-outline-variant/30 py-3.5 text-left font-sans text-label-md font-medium uppercase tracking-[0.12em] text-primary hover:text-on-surface"
+        onClick={() => {
+          closeMenu();
+          setSearchOpen(true);
+        }}
+        type="button"
+        >
+        Search the collection
+        </button>
         <Link
           className="block border-t border-outline-variant/30 py-3.5 font-sans text-label-md font-medium uppercase tracking-[0.12em] text-primary"
           href="/wishlist"

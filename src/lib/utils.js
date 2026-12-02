@@ -1,5 +1,25 @@
 import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+const mergeTailwindClasses = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: [
+        "display-lg",
+        "display-md",
+        "headline-lg",
+        "headline-md",
+        "headline-sm",
+        "body-lg",
+        "body-md",
+        "body-sm",
+        "label-lg",
+        "label-md",
+        "label-sm",
+      ],
+    },
+  },
+});
 
 /**
  * Merges multiple Tailwind and standard class names together safely without conflicts.
@@ -7,7 +27,7 @@ import { twMerge } from "tailwind-merge";
  * @returns {string}
  */
 export function cn(...inputs) {
-  return twMerge(clsx(inputs));
+  return mergeTailwindClasses(clsx(inputs));
 }
 
 const takaFormatter = new Intl.NumberFormat("en-BD");
