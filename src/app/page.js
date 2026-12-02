@@ -1,19 +1,19 @@
-import {
-  BestSellersSection,
-  CollectionsSection,
-  ContactSection,
-  CraftSection,
-  HeroSection,
-  OrderSection,
-  StyleNotesSection,
-  TrustBar,
-} from "@/components/home/ShopSections";
+import { createPageMetadata } from "@/constants/site";
+import { HeroSection } from "@/components/home/HeroSection";
+import { TrustBar } from "@/components/home/TrustBar";
+import { CollectionsSection } from "@/components/home/CollectionsSection";
+import { BestSellersSection } from "@/components/home/BestSellersSection";
+import { OccasionSection } from "@/components/home/OccasionSection";
+import { CraftSection } from "@/components/home/CraftSection";
+import { StyleNotesSection } from "@/components/home/StyleNotesSection";
+import { CustomerLoveSection } from "@/components/home/CustomerLoveSection";
+import { OrderSection } from "@/components/home/OrderSection";
+import { ContactSection } from "@/components/home/ContactSection";
 
-export const metadata = {
-  title: "Artisan-Inspired Jewellery",
-  description:
-    "Shop expressive, wearable jewellery with artisan-inspired detail, playful colour, and easy styling for every day and celebration.",
-};
+export const metadata = createPageMetadata(
+  "Peony & Lavender Jewellery Boutique",
+  "Shop feminine, artisan-inspired jewellery—pearl chokers, lightweight chandbali jhumkas, pastel bracelets, and ribbon-wrapped gift sets across Bangladesh.",
+);
 
 export default function HomePage() {
   return (
@@ -22,8 +22,10 @@ export default function HomePage() {
       <TrustBar />
       <CollectionsSection />
       <BestSellersSection />
+      <OccasionSection />
       <CraftSection />
       <StyleNotesSection />
+      <CustomerLoveSection />
       <OrderSection />
       <ContactSection />
     </>

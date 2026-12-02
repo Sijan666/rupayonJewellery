@@ -1,88 +1,105 @@
 "use client";
 
 import { useState } from "react";
-
-const fieldClassName =
-  "mt-2 w-full rounded-sm border border-outline-variant/70 bg-surface px-4 py-3 font-sans text-body-md text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-primary/15";
+import { Button } from "@/components/ui/Button";
+import { FormField, inputClassName } from "@/components/ui/FormField";
+import { Icon } from "@/components/ui/Icon";
+import { siteConfig } from "@/constants/site";
 
 export function ContactForm() {
   const [formMessage, setFormMessage] = useState("");
+  const [formError, setFormError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [name, setName] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    setFormMessage(
-      "This form is a frontend preview and is not connected yet. Your message has not been sent.",
-    );
+    setFormMessage("");
+    setFormError("");
+    setIsSubmitting(true);
+
+    try {
+      const formData = new FormData(event.currentTarget);
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(formData.entries())),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "We could not send your enquiry.");
+      }
+
+      setFormMessage(
+        `Thank you${name ? `, ${name}` : ""}! Your bespoke enquiry has been received by our Banani studio team.`,
+      );
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "We could not send your enquiry. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
+
+  const whatsappUrl = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
+    `Hello Rupayon Jewellery!${name ? ` I'm ${name}.` : ""}${subject ? ` Topic: ${subject}.` : ""}${message ? ` ${message}` : ""}`,
+  )}`;
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit}>
       <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label
-            className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface"
-            htmlFor="contact-name"
-          >
-            Your name
-          </label>
+        <FormField htmlFor="contact-name" label="Your name">
           <input
             autoComplete="name"
-            className={fieldClassName}
+            className={inputClassName}
             id="contact-name"
             name="name"
+            onChange={(event) => setName(event.target.value)}
             placeholder="Full name"
             required
+            value={name}
           />
-        </div>
-        <div>
-          <label
-            className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface"
-            htmlFor="contact-email"
-          >
-            Email address
-          </label>
+        </FormField>
+
+        <FormField htmlFor="contact-email" label="Email address">
           <input
             autoComplete="email"
-            className={fieldClassName}
+            className={inputClassName}
             id="contact-email"
             name="email"
             placeholder="you@example.com"
             required
             type="email"
           />
-        </div>
+        </FormField>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label
-            className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface"
-            htmlFor="contact-phone"
-          >
-            Phone number <span className="font-normal normal-case">(optional)</span>
-          </label>
+        <FormField htmlFor="contact-phone" label="Phone number" optional>
           <input
             autoComplete="tel"
-            className={fieldClassName}
+            className={inputClassName}
             id="contact-phone"
             name="phone"
             placeholder="+880"
             type="tel"
           />
-        </div>
-        <div>
-          <label
-            className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface"
-            htmlFor="contact-subject"
-          >
-            I’m interested in
-          </label>
+        </FormField>
+
+        <FormField htmlFor="contact-subject" label="I’m interested in">
           <select
-            className={fieldClassName}
-            defaultValue=""
+            className={inputClassName}
             id="contact-subject"
             name="subject"
+            onChange={(event) => setSubject(event.target.value)}
             required
+            value={subject}
           >
             <option disabled value="">
               Choose a topic
@@ -94,51 +111,63 @@ export function ContactForm() {
             <option value="delivery">Delivery and order information</option>
             <option value="other">Something else</option>
           </select>
-        </div>
+        </FormField>
       </div>
 
-      <div>
-        <label
-          className="font-sans text-label-md font-semibold uppercase tracking-wider text-on-surface"
-          htmlFor="contact-message"
-        >
-          Your message
-        </label>
+      <FormField htmlFor="contact-message" label="Your message">
         <textarea
-          className={`${fieldClassName} min-h-36 resize-y`}
+          className={`${inputClassName} min-h-32 resize-y`}
           id="contact-message"
           maxLength={1000}
           name="message"
-          placeholder="Tell us what you’re looking for..."
+          onChange={(event) => setMessage(event.target.value)}
+          placeholder="Tell us about your outfit, favourite colours, or gifting occasion..."
           required
-          rows={5}
+          rows={4}
+          value={message}
         />
+      </FormField>
+
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        <Button disabled={isSubmitting} size="lg" type="submit">
+          <span>{isSubmitting ? "Sending enquiry…" : "Send an enquiry"}</span>
+          <Icon className="size-4" name="arrowRight" />
+        </Button>
+
+        {siteConfig.whatsappNumber ? (
+          <Button
+            as="a"
+            href={whatsappUrl}
+            rel="noopener noreferrer"
+            size="lg"
+            target="_blank"
+            variant="lavender"
+          >
+            <Icon className="size-4" name="message" />
+            <span>Chat on WhatsApp</span>
+          </Button>
+        ) : null}
       </div>
 
-      <div
-        className="rounded-sm border border-primary-container/35 bg-surface-container-low px-4 py-3 font-sans text-body-sm leading-relaxed text-on-surface-variant"
-        role="note"
-      >
-        This contact form is a frontend preview. Message delivery will be
-        connected separately.
-      </div>
-
-      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <button
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-[#0B2B26] px-6 font-sans text-label-md font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          type="submit"
+      {formError ? (
+        <p
+          aria-live="assertive"
+          className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 font-sans text-body-sm font-medium text-red-900"
+          role="alert"
         >
-          Send an enquiry
-          <span aria-hidden="true">→</span>
-        </button>
+          {formError}
+        </p>
+      ) : null}
+
+      {formMessage ? (
         <p
           aria-live="polite"
-          className="max-w-sm font-sans text-body-sm text-on-surface-variant"
-          role={formMessage ? "status" : undefined}
+          className="rounded-xl border border-primary/25 bg-primary-fixed/60 px-4 py-3 font-sans text-body-sm font-medium text-on-surface"
+          role="status"
         >
           {formMessage}
         </p>
-      </div>
+      ) : null}
     </form>
   );
 }
