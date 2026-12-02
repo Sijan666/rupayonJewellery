@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
@@ -33,18 +34,23 @@ function formatOrderDate(value) {
 }
 
 export function OrdersHistory() {
+  const searchParams = useSearchParams();
+  const orderIdParam = searchParams.get("id") || "";
   const [orders, setOrders] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(orderIdParam);
   const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setSearchTerm(orderIdParam);
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [orderIdParam]);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       try {
         const raw = window.localStorage.getItem(ORDERS_STORAGE_KEY);
-        const orderId = new URLSearchParams(window.location.search).get("id");
-        if (orderId) {
-          setSearchTerm(orderId);
-        }
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
@@ -187,7 +193,9 @@ export function OrdersHistory() {
                     </p>
                   </div>
                   <p className="font-display text-headline-sm font-semibold text-primary">
-                    {formatPrice(order.total)}
+                    {Number.isFinite(order.total) && order.total >= 0
+                      ? formatPrice(order.total)
+                      : "—"}
                   </p>
                 </div>
 
