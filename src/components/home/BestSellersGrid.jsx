@@ -17,10 +17,11 @@ export function BestSellersGrid({ products }) {
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
   const visibleProducts = useMemo(() => {
+    const productList = Array.isArray(products) ? products : [];
     if (activeTab === "all") {
-      return products;
+      return productList;
     }
-    return products.filter((product) => product.category === activeTab);
+    return productList.filter((product) => product.category === activeTab);
   }, [activeTab, products]);
 
   return (
