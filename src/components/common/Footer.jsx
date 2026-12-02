@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { Icon } from "@/components/ui/Icon";
 import { siteConfig } from "@/constants/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-outline-variant bg-surface-container-low py-10">
+    <footer className="border-t border-outline-variant bg-surface-container-low pt-10 pb-24 sm:py-10">
       <div className="site-container grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Link
@@ -52,8 +51,7 @@ export function Footer() {
         </div>
         <p className="border-t border-outline-variant/60 pt-5 font-sans text-label-sm text-on-surface-variant sm:col-span-2 lg:col-span-4">
           © {new Date().getFullYear()} {siteConfig.name}. Product information and
-          policies are provided by the source catalogue; see About for demo
-          details.
+          policies are provided by the source catalogue; see About for details.
         </p>
       </div>
     </footer>

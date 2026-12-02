@@ -175,7 +175,7 @@ export function Header() {
           </Link>
         ))}
         <button
-        className="block w-full border-b border-outline-variant/30 py-3.5 text-left font-sans text-label-md font-medium uppercase tracking-[0.12em] text-primary hover:text-on-surface"
+        className="block w-full py-3.5 text-left font-sans text-label-md font-medium uppercase tracking-[0.12em] text-primary hover:text-on-surface"
         onClick={() => {
           closeMenu();
           setSearchOpen(true);
@@ -184,13 +184,6 @@ export function Header() {
         >
         Search the collection
         </button>
-        <Link
-          className="block border-t border-outline-variant/30 py-3.5 font-sans text-label-md font-medium uppercase tracking-[0.12em] text-primary"
-          href="/wishlist"
-          onClick={closeMenu}
-        >
-          Wishlist {isHydrated && wishlistCount > 0 ? `(${wishlistCount})` : ""}
-        </Link>
       </nav>
     </header>
     <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
