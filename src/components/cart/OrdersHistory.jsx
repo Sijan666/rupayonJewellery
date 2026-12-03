@@ -33,7 +33,7 @@ function formatOrderDate(value) {
       }).format(date);
 }
 
-export function OrdersHistory() {
+export function OrdersHistory({ userId = "" }) {
   const searchParams = useSearchParams();
   const orderIdParam = searchParams.get("id") || "";
   const [orders, setOrders] = useState([]);
@@ -83,7 +83,10 @@ export function OrdersHistory() {
     return () => window.clearTimeout(timeoutId);
   }, []);
 
-  const filteredOrders = orders.filter((order) => {
+  const accountOrders = userId
+    ? orders.filter((order) => order.userId === userId)
+    : orders;
+  const filteredOrders = accountOrders.filter((order) => {
     const q = searchTerm.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -117,7 +120,7 @@ export function OrdersHistory() {
             </p>
           </div>
 
-          {orders.length > 0 ? (
+          {accountOrders.length > 0 ? (
             <div className="relative w-full md:w-72">
               <Icon
                 className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant"
@@ -135,7 +138,7 @@ export function OrdersHistory() {
           ) : null}
         </div>
 
-        {orders.length === 0 ? (
+        {accountOrders.length === 0 ? (
           <div className="rounded-3xl border border-outline-variant/70 bg-surface-container-lowest px-6 py-16 text-center shadow-peony-sm">
             <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-lavender-light text-lavender">
               <Icon className="size-6" name="package" />
