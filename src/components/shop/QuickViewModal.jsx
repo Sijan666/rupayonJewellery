@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import { useCart } from "@/components/cart/CartProvider";
 import { useWishlist } from "@/components/shop/WishlistProvider";
 import { Badge } from "@/components/ui/Badge";
@@ -13,134 +14,245 @@ import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { formatPrice } from "@/lib/utils";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
+const luxuryEase = [0.16, 1, 0.3, 1];
+
 export function QuickViewModal({ product, onClose }) {
   const [quantity, setQuantity] = useState(1);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [justAdded, setJustAdded] = useState(false);
+
   const { addItem, isHydrated } = useCart();
   const {
     isHydrated: isWishlistHydrated,
     isWishlisted,
     toggleWishlist,
   } = useWishlist();
+
   const modalRef = useModalAccessibility({
     enabled: Boolean(product),
     onClose,
   });
 
-  if (!product) {
-    return null;
-  }
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setQuantity(1);
+    setActiveImageIndex(0);
+    setJustAdded(false);
+  }, [product?.id]);
 
-  const saved = isWishlisted(product.slug);
+  const gallery =
+    Array.isArray(product?.images) && product.images.length > 0
+      ? product.images
+      : product?.image
+        ? [product.image]
+        : [];
+
+  const activeImage = gallery[activeImageIndex] || product?.image;
+  const saved = product ? isWishlisted(product.slug) : false;
+  const outOfStock = (product?.stock ?? 0) <= 0;
+  const maxStock =
+    Number.isInteger(product?.stock) && product.stock > 0 ? product.stock : 10;
 
   function handleAddToBag() {
+    if (!product || outOfStock) return;
     addItem(product, quantity);
-    onClose();
+    setJustAdded(true);
+    window.setTimeout(() => {
+      setJustAdded(false);
+      onClose();
+    }, 750);
   }
 
   return (
-    <div
-      aria-labelledby="quick-view-title"
-      aria-modal="true"
-      className="fixed inset-0 z-[65] flex items-center justify-center p-4"
-      role="dialog"
-      ref={modalRef}
-      tabIndex={-1}
-    >
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 bg-on-surface/50 backdrop-blur-xs"
-        onClick={onClose}
-      />
-
-      <div className="relative z-10 grid max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-outline-variant bg-surface shadow-drawer md:grid-cols-2">
-        <IconButton
-          aria-label="Close quick view"
-          className="absolute right-3 top-3 z-20"
-          onClick={onClose}
-          size="sm"
-          variant="surface"
+    <AnimatePresence>
+      {product ? (
+        <div
+          aria-labelledby="quick-view-title"
+          aria-modal="true"
+          className="fixed inset-0 z-65 flex items-center justify-center p-4 sm:p-6"
+          ref={modalRef}
+          role="dialog"
+          tabIndex={-1}
         >
-          <Icon className="size-4" name="close" />
-        </IconButton>
-
-        <div className="relative aspect-square bg-surface-container-low md:aspect-auto md:min-h-[380px]">
-          <Image
-            alt={product.title}
-            className="object-cover"
-            fill
-            sizes="(min-width: 768px) 380px, 100vw"
-            src={product.image}
+          <motion.div
+            animate={{ opacity: 1 }}
+            aria-hidden="true"
+            className="fixed inset-0 bg-on-surface/50 backdrop-blur-xs"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            onClick={onClose}
+            transition={{ duration: 0.25 }}
           />
-          {product.label ? (
-            <Badge className="absolute left-3 top-3">{product.label}</Badge>
-          ) : null}
-        </div>
 
-        <div className="flex flex-col justify-between p-6">
-          <div>
-            <p className="font-sans text-label-sm font-semibold uppercase tracking-[0.18em] text-primary">
-              {product.categoryLabel} · {product.occasion}
-            </p>
-            <h2
-              className="mt-1 font-display text-headline-md font-semibold text-on-surface"
-              id="quick-view-title"
-            >
-              {product.title}
-            </h2>
-            <p className="mt-2 font-display text-headline-sm font-semibold text-primary">
-              {formatPrice(product.price)}
-            </p>
-            <p className="mt-3 font-sans text-body-sm leading-relaxed text-on-surface-variant">
-              {product.description}
-            </p>
-
-            <div className="mt-5 flex items-center gap-3">
-              <span className="font-sans text-label-sm font-semibold uppercase tracking-wider text-on-surface">
-                Qty
-              </span>
-              <QuantityStepper
-                max={Number.isInteger(product.stock) ? product.stock : 10}
-                onChange={setQuantity}
-                size="sm"
-                value={quantity}
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 space-y-3 border-t border-outline-variant/40 pt-4">
-            <div className="flex gap-2">
-              <Button
-                className="flex-1"
-                disabled={!isHydrated || product.stock <= 0}
-                onClick={handleAddToBag}
-              >
-                <Icon className="size-4" name="bag" />
-                <span>{product.stock <= 0 ? "Out of stock" : "Add to bag"}</span>
-              </Button>
-              <IconButton
-                aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-                disabled={!isWishlistHydrated}
-                onClick={() => toggleWishlist(product.slug)}
-                size="lg"
-                variant={saved ? "active" : "surface"}
-              >
-                <Icon
-                  className="size-5"
-                  name={saved ? "heartFilled" : "heart"}
-                />
-              </IconButton>
-            </div>
-            <Link
-              className="inline-flex w-full items-center justify-center gap-1 font-sans text-label-sm font-semibold uppercase tracking-wider text-primary hover:underline"
-              href={`/products/${product.id}`}
+          <motion.div
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            className="relative z-10 grid max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-outline-variant/80 bg-surface shadow-drawer md:grid-cols-2 md:overflow-hidden"
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            transition={{ duration: 0.35, ease: luxuryEase }}
+          >
+            <IconButton
+              aria-label="Close quick view"
+              className="absolute right-3.5 top-3.5 z-20"
               onClick={onClose}
+              size="sm"
+              variant="surface"
             >
-              <span>View full product page</span>
-              <Icon className="size-3.5" name="arrowRight" />
-            </Link>
-          </div>
+              <Icon className="size-4" name="close" />
+            </IconButton>
+
+            <div className="flex flex-col justify-between bg-linear-to-br from-surface-container-low via-surface-container-lowest to-lavender-light/40 p-5 sm:p-6">
+              <div className="relative flex min-h-60 flex-1 items-center justify-center sm:min-h-72">
+                {activeImage ? (
+                  <div className="relative aspect-square w-full max-w-65">
+                    <Image
+                      alt={product.title}
+                      className="object-contain transition-all duration-300"
+                      fill
+                      sizes="(min-width: 768px) 320px, 260px"
+                      src={activeImage}
+                    />
+                  </div>
+                ) : null}
+
+                {product.label ? (
+                  <Badge className="absolute left-0 top-0">{product.label}</Badge>
+                ) : null}
+              </div>
+
+              {gallery.length > 1 ? (
+                <div className="mt-4 flex items-center justify-center gap-2">
+                  {gallery.slice(0, 4).map((imgSrc, idx) => (
+                    <button
+                      aria-label={`View image ${idx + 1}`}
+                      className={`relative size-12 overflow-hidden rounded-xl border bg-surface-bright p-1 transition ${
+                        activeImageIndex === idx
+                          ? "border-primary ring-2 ring-primary/25"
+                          : "border-outline-variant/60 opacity-75 hover:opacity-100"
+                      }`}
+                      key={`${imgSrc}-${idx}`}
+                      onClick={() => setActiveImageIndex(idx)}
+                      type="button"
+                    >
+                      <Image
+                        alt={`${product.title} view ${idx + 1}`}
+                        className="object-contain"
+                        fill
+                        sizes="48px"
+                        src={imgSrc}
+                      />
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col justify-between p-6 sm:p-7">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-sans text-label-sm font-semibold uppercase tracking-[0.18em] text-primary">
+                    {product.categoryLabel}
+                    {product.occasion ? ` · ${product.occasion}` : ""}
+                  </p>
+                </div>
+
+                <h2
+                  className="mt-1.5 pr-8 font-display text-headline-md font-semibold leading-snug text-on-surface"
+                  id="quick-view-title"
+                >
+                  {product.title}
+                </h2>
+
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <div className="flex items-baseline gap-2">
+                    <p className="font-display text-headline-sm font-semibold text-primary">
+                      {formatPrice(product.price)}
+                    </p>
+                    {product.compareAtPrice ? (
+                      <p className="font-sans text-body-sm text-on-surface-variant line-through">
+                        {formatPrice(product.compareAtPrice)}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <span className="inline-flex items-center gap-1 rounded-full bg-surface-container-low px-2.5 py-0.5 font-sans text-label-sm font-semibold text-on-surface">
+                    <span aria-hidden="true" className="text-gold">★</span>
+                    <span>{Number(product.rating || 0).toFixed(1)}</span>
+                  </span>
+                </div>
+
+                <p className="mt-4 line-clamp-3 font-sans text-body-sm leading-relaxed text-on-surface-variant">
+                  {product.description}
+                </p>
+
+                <div className="mt-4 flex items-center gap-2 font-sans text-label-sm">
+                  <span
+                    className={`size-2 rounded-full ${
+                      outOfStock ? "bg-error" : "bg-primary"
+                    }`}
+                  />
+                  <span className="font-medium text-on-surface-variant">
+                    {outOfStock
+                      ? "Out of stock"
+                      : `In stock (${product.stock} available)`}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-3 border-t border-outline-variant/50 pt-5">
+                <div className="flex items-center gap-3">
+                  <QuantityStepper
+                    decreaseLabel="Decrease quantity"
+                    increaseLabel="Increase quantity"
+                    max={maxStock}
+                    min={1}
+                    onChange={setQuantity}
+                    size="sm"
+                    value={quantity}
+                  />
+
+                  <Button
+                    className="flex-1"
+                    disabled={!isHydrated || outOfStock}
+                    onClick={handleAddToBag}
+                  >
+                    <Icon className="size-4" name={justAdded ? "check" : "bag"} />
+                    <span>
+                      {outOfStock
+                        ? "Out of stock"
+                        : justAdded
+                          ? "Added to bag"
+                          : "Add to bag"}
+                    </span>
+                  </Button>
+
+                  <IconButton
+                    aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+                    disabled={!isWishlistHydrated}
+                    onClick={() => toggleWishlist(product.slug)}
+                    size="md"
+                    variant={saved ? "active" : "surface"}
+                  >
+                    <Icon
+                      className="size-4"
+                      name={saved ? "heartFilled" : "heart"}
+                    />
+                  </IconButton>
+                </div>
+
+                <Link
+                  className="inline-flex w-full items-center justify-center gap-1.5 pt-1 font-sans text-label-sm font-semibold uppercase tracking-wider text-primary hover:underline"
+                  href={`/products/${product.id}`}
+                  onClick={onClose}
+                >
+                  <span>View full product details</span>
+                  <Icon className="size-3.5" name="arrowRight" />
+                </Link>
+              </div>
+            </div>
+          </motion.div>
         </div>
-      </div>
-    </div>
+      ) : null}
+    </AnimatePresence>
   );
 }
