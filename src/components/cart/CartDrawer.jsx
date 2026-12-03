@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -25,6 +26,7 @@ export function CartDrawer() {
     giftWrap,
     setGiftWrap,
   } = useCart();
+  const { user, isHydrated: isAuthHydrated, requestSignInForCheckout } = useAuth();
 
   const drawerRef = useModalAccessibility({
     enabled: isDrawerOpen,
@@ -245,7 +247,23 @@ export function CartDrawer() {
                     >
                       View Bag
                     </Button>
-                    <Button as={Link} href="/checkout" onClick={closeDrawer}>
+                    <Button
+                      as={Link}
+                      disabled={!isAuthHydrated}
+                      href="/checkout"
+                      onClick={(event) => {
+                        if (!user) {
+                          event.preventDefault();
+                          closeDrawer();
+                          window.setTimeout(
+                            () => requestSignInForCheckout(),
+                            500,
+                          );
+                          return;
+                        }
+                        closeDrawer();
+                      }}
+                    >
                       <span>Checkout</span>
                       <Icon className="size-4" name="arrowRight" />
                     </Button>

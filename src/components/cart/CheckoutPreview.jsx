@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClassName } from "@/components/ui/FormField";
@@ -30,6 +31,11 @@ const paymentMethods = [
 
 export function CheckoutPreview() {
   const { items, itemCount, giftWrap, clearCart, isHydrated } = useCart();
+  const {
+    user,
+    isHydrated: isAuthHydrated,
+    requestSignInForCheckout,
+  } = useAuth();
   const [deliveryZone, setDeliveryZone] = useState("insideDhaka");
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [giftNote, setGiftNote] = useState("");
@@ -44,6 +50,27 @@ export function CheckoutPreview() {
     address: "",
   });
   const [orderConfirmation, setOrderConfirmation] = useState(null);
+  const prefilledUserId = useRef("");
+
+  useEffect(() => {
+    if (!isAuthHydrated || !user || prefilledUserId.current === user.id) {
+      return;
+    }
+    const timeoutId = window.setTimeout(() => {
+      const defaultAddress = user.addresses?.find((address) => address.isDefault);
+      setCustomer({
+        name: defaultAddress?.name || user.name,
+        phone: defaultAddress?.phone || user.phone,
+        email: user.email,
+        address: defaultAddress?.address || "",
+      });
+      if (defaultAddress?.deliveryZone) {
+        setDeliveryZone(defaultAddress.deliveryZone);
+      }
+      prefilledUserId.current = user.id;
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [isAuthHydrated, user]);
 
   const subtotal = getCartSubtotal(items);
   const freeDelivery = subtotal >= siteConfig.freeDeliveryThreshold;
@@ -76,6 +103,10 @@ export function CheckoutPreview() {
   }
 
   function handleWhatsappOrderClick(event) {
+    if (!requestSignInForCheckout({ redirectTo: "/checkout" })) {
+      event.preventDefault();
+      return;
+    }
     const form = event.currentTarget.closest("form");
     if (!form?.reportValidity()) {
       event.preventDefault();
@@ -95,6 +126,9 @@ export function CheckoutPreview() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!requestSignInForCheckout({ redirectTo: "/checkout" })) {
+      return;
+    }
     setSubmitError("");
     setFieldErrors({});
     setStorageWarning("");
@@ -125,7 +159,11 @@ export function CheckoutPreview() {
         throw new Error(result.error || "We could not submit your order.");
       }
 
-      const order = result.order;
+      const order = {
+        ...result.order,
+        userId: user.id,
+        accountEmail: user.email,
+      };
       let existingOrders = [];
       let hasStorageWarning = false;
       try {
@@ -170,7 +208,7 @@ export function CheckoutPreview() {
     }
   }
 
-  if (!isHydrated) {
+  if (!isHydrated || !isAuthHydrated) {
     return (
       <section
         aria-live="polite"
@@ -275,6 +313,50 @@ export function CheckoutPreview() {
         <Button as={Link} className="mt-8" href="/shop" size="lg">
           Browse the collection
         </Button>
+      </section>
+    );
+  }
+
+  if (!user) {
+    return (
+      <section className="site-container min-h-[55vh] py-12 lg:py-16">
+        <div className="mx-auto max-w-xl rounded-3xl border border-outline-variant/70 bg-surface-container-lowest p-6 text-center shadow-peony-sm sm:p-9">
+          <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-lavender-light text-lavender">
+            <Icon className="size-6" name="verified" />
+          </span>
+          <p className="font-sans text-label-sm font-semibold uppercase tracking-[0.2em] text-primary">
+            Rupayon · Checkout
+          </p>
+          <h1 className="mt-2 font-display text-headline-lg font-semibold text-on-surface">
+            Sign in to continue
+          </h1>
+          <p className="mx-auto mt-3 max-w-md font-sans text-body-md leading-relaxed text-on-surface-variant">
+            Create an account or sign in before placing your order. Your bag will
+            be waiting for you.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button
+              onClick={() =>
+                requestSignInForCheckout({ redirectTo: "/checkout" })
+              }
+              size="lg"
+            >
+              Sign In
+            </Button>
+            <Button
+              onClick={() =>
+                requestSignInForCheckout({
+                  redirectTo: "/checkout",
+                  tab: "register",
+                })
+              }
+              size="lg"
+              variant="lavender"
+            >
+              Create Account
+            </Button>
+          </div>
+        </div>
       </section>
     );
   }

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -19,6 +20,7 @@ export function ShoppingCartPage() {
     setGiftWrap,
     isHydrated,
   } = useCart();
+  const { user, isHydrated: isAuthHydrated, requestSignInForCheckout } = useAuth();
   const subtotal = getCartSubtotal(items);
   const threshold = siteConfig.freeDeliveryThreshold;
   const remaining = Math.max(0, threshold - subtotal);
@@ -190,7 +192,18 @@ export function ShoppingCartPage() {
             </span>
           </div>
 
-          <Button as={Link} className="w-full" href="/checkout" size="lg">
+          <Button
+            as={Link}
+            className="w-full"
+            disabled={!isAuthHydrated}
+            href="/checkout"
+            onClick={(event) => {
+              if (!user && !requestSignInForCheckout()) {
+                event.preventDefault();
+              }
+            }}
+            size="lg"
+          >
             <span>Proceed to checkout</span>
             <Icon className="size-4" name="arrowRight" />
           </Button>
