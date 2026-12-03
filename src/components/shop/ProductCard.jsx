@@ -30,60 +30,60 @@ export function ProductCard({ product, onQuickView, eagerImage = false }) {
 
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-outline-variant/75 bg-surface-container-lowest shadow-peony-sm sm:rounded-3xl">
-      <div className="relative m-2.5 mb-0 aspect-[4/3] overflow-hidden rounded-xl bg-gradient-to-br from-surface-container-low via-surface-container-lowest to-lavender-light/35 sm:m-3.5 sm:mb-0 sm:rounded-2xl">
-          <Link
-            aria-label={`View details for ${product.title}`}
-            className="relative block size-full"
-            href={`/products/${product.id}`}
+      <div className="relative m-2.5 mb-0 aspect-4/3 overflow-hidden rounded-xl bg-linear-to-br from-surface-container-low via-surface-container-lowest to-lavender-light/35 sm:m-3.5 sm:mb-0 sm:rounded-2xl">
+        <Link
+          aria-label={`View details for ${product.title}`}
+          className="relative block size-full"
+          href={`/products/${product.id}`}
+        >
+          <Image
+            alt={product.title}
+            className="object-contain p-2 sm:p-3"
+            fill
+            loading={eagerImage ? "eager" : undefined}
+            preload={false}
+            sizes="(min-width: 1280px) 24vw, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, (min-width: 375px) 47vw, 100vw"
+            src={product.image}
+          />
+        </Link>
+
+        {product.label ? (
+          <Badge className="pointer-events-none absolute left-2.5 top-2.5">
+            {product.label}
+          </Badge>
+        ) : null}
+
+        <div className="absolute right-2 top-2 flex flex-col gap-2 sm:right-2.5 sm:top-2.5">
+          <IconButton
+            aria-label={
+              wishlisted
+                ? `Remove ${product.title} from wishlist`
+                : `Save ${product.title} to wishlist`
+            }
+            disabled={!isWishlistHydrated}
+            className="transition-none"
+            onClick={() => toggleWishlist(product.slug)}
+            size="sm"
+            variant={wishlisted ? "active" : "glass"}
           >
-            <Image
-              alt={product.title}
-              className="object-contain p-2 sm:p-3"
-              fill
-              loading={eagerImage ? "eager" : undefined}
-              preload={false}
-              sizes="(min-width: 1280px) 24vw, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, (min-width: 375px) 47vw, 100vw"
-              src={product.image}
+            <Icon
+              className="size-4"
+              name={wishlisted ? "heartFilled" : "heart"}
             />
-          </Link>
+          </IconButton>
 
-          {product.label ? (
-            <Badge className="pointer-events-none absolute left-2.5 top-2.5">
-              {product.label}
-            </Badge>
-          ) : null}
-
-          <div className="absolute right-2 top-2 flex flex-col gap-2 sm:right-2.5 sm:top-2.5">
+          {onQuickView ? (
             <IconButton
-              aria-label={
-                wishlisted
-                  ? `Remove ${product.title} from wishlist`
-                  : `Save ${product.title} to wishlist`
-              }
-              disabled={!isWishlistHydrated}
+              aria-label={`Quick view ${product.title}`}
               className="transition-none"
-              onClick={() => toggleWishlist(product.slug)}
+              onClick={() => onQuickView(product)}
               size="sm"
-              variant={wishlisted ? "active" : "glass"}
+              variant="glass"
             >
-              <Icon
-                className="size-4"
-                name={wishlisted ? "heartFilled" : "heart"}
-              />
+              <Icon className="size-4" name="eye" />
             </IconButton>
-
-            {onQuickView ? (
-              <IconButton
-                aria-label={`Quick view ${product.title}`}
-                className="transition-none"
-                onClick={() => onQuickView(product)}
-                size="sm"
-                variant="glass"
-              >
-                <Icon className="size-4" name="eye" />
-              </IconButton>
-            ) : null}
-          </div>
+          ) : null}
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">

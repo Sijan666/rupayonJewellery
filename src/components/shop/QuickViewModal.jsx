@@ -69,7 +69,7 @@ export function QuickViewModal({ product, onClose }) {
         <div
           aria-labelledby="quick-view-title"
           aria-modal="true"
-          className="fixed inset-0 z-65 flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-65 flex items-center justify-center p-2.5 sm:p-6"
           ref={modalRef}
           role="dialog"
           tabIndex={-1}
@@ -86,14 +86,14 @@ export function QuickViewModal({ product, onClose }) {
 
           <motion.div
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="relative z-10 grid max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-outline-variant/80 bg-surface shadow-drawer md:grid-cols-2 md:overflow-hidden"
+            className="relative z-10 grid max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-outline-variant/80 bg-surface shadow-drawer sm:rounded-3xl md:grid-cols-2 md:overflow-hidden"
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ duration: 0.35, ease: luxuryEase }}
           >
             <IconButton
               aria-label="Close quick view"
-              className="absolute right-3.5 top-3.5 z-20"
+              className="absolute right-2.5 top-2.5 z-20 sm:right-3.5 sm:top-3.5"
               onClick={onClose}
               size="sm"
               variant="surface"
@@ -101,15 +101,15 @@ export function QuickViewModal({ product, onClose }) {
               <Icon className="size-4" name="close" />
             </IconButton>
 
-            <div className="flex flex-col justify-between bg-linear-to-br from-surface-container-low via-surface-container-lowest to-lavender-light/40 p-5 sm:p-6">
-              <div className="relative flex min-h-60 flex-1 items-center justify-center sm:min-h-72">
+            <div className="flex flex-col justify-between bg-linear-to-br from-surface-container-low via-surface-container-lowest to-lavender-light/40 p-4 sm:p-6">
+              <div className="relative flex min-h-44 flex-1 items-center justify-center sm:min-h-72">
                 {activeImage ? (
-                  <div className="relative aspect-square w-full max-w-65">
+                  <div className="relative aspect-square w-full max-w-44 sm:max-w-65">
                     <Image
                       alt={product.title}
                       className="object-contain transition-all duration-300"
                       fill
-                      sizes="(min-width: 768px) 320px, 260px"
+                      sizes="(min-width: 768px) 320px, 200px"
                       src={activeImage}
                     />
                   </div>
@@ -121,11 +121,11 @@ export function QuickViewModal({ product, onClose }) {
               </div>
 
               {gallery.length > 1 ? (
-                <div className="mt-4 flex items-center justify-center gap-2">
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:mt-4 sm:gap-2">
                   {gallery.slice(0, 4).map((imgSrc, idx) => (
                     <button
                       aria-label={`View image ${idx + 1}`}
-                      className={`relative size-12 overflow-hidden rounded-xl border bg-surface-bright p-1 transition ${
+                      className={`relative size-10 overflow-hidden rounded-lg border bg-surface-bright p-1 transition sm:size-12 sm:rounded-xl ${
                         activeImageIndex === idx
                           ? "border-primary ring-2 ring-primary/25"
                           : "border-outline-variant/60 opacity-75 hover:opacity-100"
@@ -147,25 +147,25 @@ export function QuickViewModal({ product, onClose }) {
               ) : null}
             </div>
 
-            <div className="flex flex-col justify-between p-6 sm:p-7">
+            <div className="flex flex-col justify-between p-4 sm:p-7">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-sans text-label-sm font-semibold uppercase tracking-[0.18em] text-primary">
+                  <p className="font-sans text-label-sm font-semibold uppercase tracking-[0.14em] text-primary sm:tracking-[0.18em]">
                     {product.categoryLabel}
                     {product.occasion ? ` · ${product.occasion}` : ""}
                   </p>
                 </div>
 
                 <h2
-                  className="mt-1.5 pr-8 font-display text-headline-md font-semibold leading-snug text-on-surface"
+                  className="mt-1.5 pr-7 font-display text-headline-sm font-semibold leading-snug text-on-surface sm:pr-8 sm:text-headline-md"
                   id="quick-view-title"
                 >
                   {product.title}
                 </h2>
 
-                <div className="mt-3 flex flex-wrap items-center gap-3">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-3 sm:gap-3">
                   <div className="flex items-baseline gap-2">
-                    <p className="font-display text-headline-sm font-semibold text-primary">
+                    <p className="font-display text-title-lg font-semibold text-primary sm:text-headline-sm">
                       {formatPrice(product.price)}
                     </p>
                     {product.compareAtPrice ? (
@@ -181,13 +181,13 @@ export function QuickViewModal({ product, onClose }) {
                   </span>
                 </div>
 
-                <p className="mt-4 line-clamp-3 font-sans text-body-sm leading-relaxed text-on-surface-variant">
+                <p className="mt-3 line-clamp-3 font-sans text-body-sm leading-relaxed text-on-surface-variant sm:mt-4">
                   {product.description}
                 </p>
 
-                <div className="mt-4 flex items-center gap-2 font-sans text-label-sm">
+                <div className="mt-3 flex items-center gap-2 font-sans text-label-sm sm:mt-4">
                   <span
-                    className={`size-2 rounded-full ${
+                    className={`size-2 shrink-0 rounded-full ${
                       outOfStock ? "bg-error" : "bg-primary"
                     }`}
                   />
@@ -199,8 +199,8 @@ export function QuickViewModal({ product, onClose }) {
                 </div>
               </div>
 
-              <div className="mt-6 space-y-3 border-t border-outline-variant/50 pt-5">
-                <div className="flex items-center gap-3">
+              <div className="mt-5 space-y-3 border-t border-outline-variant/50 pt-4 sm:mt-6 sm:pt-5">
+                <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
                   <QuantityStepper
                     decreaseLabel="Decrease quantity"
                     increaseLabel="Increase quantity"
@@ -211,8 +211,22 @@ export function QuickViewModal({ product, onClose }) {
                     value={quantity}
                   />
 
+                  <IconButton
+                    aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+                    className="sm:order-3"
+                    disabled={!isWishlistHydrated}
+                    onClick={() => toggleWishlist(product.slug)}
+                    size="md"
+                    variant={saved ? "active" : "surface"}
+                  >
+                    <Icon
+                      className="size-4"
+                      name={saved ? "heartFilled" : "heart"}
+                    />
+                  </IconButton>
+
                   <Button
-                    className="flex-1"
+                    className="w-full sm:order-2 sm:w-auto sm:flex-1"
                     disabled={!isHydrated || outOfStock}
                     onClick={handleAddToBag}
                   >
@@ -225,19 +239,6 @@ export function QuickViewModal({ product, onClose }) {
                           : "Add to bag"}
                     </span>
                   </Button>
-
-                  <IconButton
-                    aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-                    disabled={!isWishlistHydrated}
-                    onClick={() => toggleWishlist(product.slug)}
-                    size="md"
-                    variant={saved ? "active" : "surface"}
-                  >
-                    <Icon
-                      className="size-4"
-                      name={saved ? "heartFilled" : "heart"}
-                    />
-                  </IconButton>
                 </div>
 
                 <Link
