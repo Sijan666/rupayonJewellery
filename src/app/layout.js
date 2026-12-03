@@ -4,6 +4,8 @@ import { Footer } from "@/components/common/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { WishlistProvider } from "@/components/shop/WishlistProvider";
+import { BrandLoader } from "@/components/ui/BrandLoader";
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { siteConfig } from "@/constants/site";
 import "./globals.css";
 
@@ -58,16 +60,18 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${playfair.variable} ${jakarta.variable} h-full`}>
       <body className="min-h-full bg-surface font-sans text-on-surface antialiased">
+        <BrandLoader />
         <a
           href="#main-content"
-          className="sr-only z-[60] rounded bg-surface-bright px-4 py-2 text-on-surface focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-60 rounded bg-surface-bright px-4 py-2 text-on-surface focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to content
         </a>
         <WishlistProvider>
           <CartProvider>
+            <ScrollProgress />
             <Header />
-            <main id="main-content" className="pt-20 sm:pt-[6.75rem]">
+            <main id="main-content" className="pt-20 sm:pt-27">
               {children}
             </main>
             <Footer />
