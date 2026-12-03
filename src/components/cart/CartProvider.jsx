@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/ToastProvider";
 import { useProducts } from "@/lib/useProducts";
 
 const CartContext = createContext(null);
@@ -17,6 +18,7 @@ export function CartProvider({ children }) {
     isLoading: productsLoading,
     error: productsError,
   } = useProducts();
+  const { showToast } = useToast();
   const [items, setItems] = useState([]);
   const [isHydrated, setIsHydrated] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -65,11 +67,13 @@ export function CartProvider({ children }) {
                   return [];
                 }
                 const finish = item.finish || "Standard";
-                return [{
-                  ...item,
-                  cartKey: getCartItemKey(item.slug, finish),
-                  finish,
-                }];
+                return [
+                  {
+                    ...item,
+                    cartKey: getCartItemKey(item.slug, finish),
+                    finish,
+                  },
+                ];
               }
 
               if (
@@ -122,9 +126,14 @@ export function CartProvider({ children }) {
           }
         }
 
-        setGiftWrap(window.localStorage.getItem(GIFT_WRAP_STORAGE_KEY) === "true");
+        setGiftWrap(
+          window.localStorage.getItem(GIFT_WRAP_STORAGE_KEY) === "true",
+        );
       } catch (error) {
-        console.error("Could not restore the shopping bag from storage.", error);
+        console.error(
+          "Could not restore the shopping bag from storage.",
+          error,
+        );
       } finally {
         setIsHydrated(true);
       }
@@ -148,7 +157,10 @@ export function CartProvider({ children }) {
       try {
         window.localStorage.setItem(GIFT_WRAP_STORAGE_KEY, String(giftWrap));
       } catch (error) {
-        console.error("Could not save the gift-wrap preference to storage.", error);
+        console.error(
+          "Could not save the gift-wrap preference to storage.",
+          error,
+        );
       }
     }
   }, [giftWrap, isHydrated]);
@@ -168,14 +180,22 @@ export function CartProvider({ children }) {
 
     const stockLimit = Number.isInteger(product.stock) ? product.stock : 10;
     if (stockLimit < 1) {
+      showToast({
+        title: "Out of stock",
+        description: `${product.title} is currently unavailable.`,
+        variant: "error",
+      });
       return;
     }
+
     const safeQuantity = Math.min(quantity, stockLimit);
     const resolvedFinish = finish || product.finishes?.[0] || "Standard";
     const cartKey = getCartItemKey(product.slug, resolvedFinish);
 
     setItems((currentItems) => {
-      const existingItem = currentItems.find((item) => item.cartKey === cartKey);
+      const existingItem = currentItems.find(
+        (item) => item.cartKey === cartKey,
+      );
 
       if (existingItem) {
         return currentItems.map((item) =>
@@ -199,17 +219,35 @@ export function CartProvider({ children }) {
       ];
     });
 
+    showToast({
+      title: "Added to your bag",
+      description: `${product.title} (${safeQuantity})`,
+      variant: "bag",
+    });
+
     if (options?.openCart !== false) {
       setIsDrawerOpen(true);
     }
   }
 
   function removeItem(cartKeyOrSlug) {
+    const targetItem = items.find(
+      (item) => item.cartKey === cartKeyOrSlug || item.slug === cartKeyOrSlug,
+    );
+
     setItems((currentItems) =>
       currentItems.filter(
         (item) => item.cartKey !== cartKeyOrSlug && item.slug !== cartKeyOrSlug,
       ),
     );
+
+    if (targetItem) {
+      showToast({
+        title: "Removed from bag",
+        description: targetItem.title,
+        variant: "default",
+      });
+    }
   }
 
   function setItemQuantity(cartKeyOrSlug, quantity) {

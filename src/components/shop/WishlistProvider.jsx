@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { useToast } from "@/components/ui/ToastProvider";
 import { useProducts } from "@/lib/useProducts";
 
 const WishlistContext = createContext(null);
@@ -12,6 +13,7 @@ export function WishlistProvider({ children }) {
     isLoading: productsLoading,
     error: productsError,
   } = useProducts();
+  const { showToast } = useToast();
   const [wishlistSlugs, setWishlistSlugs] = useState([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
@@ -35,12 +37,16 @@ export function WishlistProvider({ children }) {
           }
 
           if (Array.isArray(parsed)) {
-            const validSlugs = [...new Set(
-              parsed.filter((slug) =>
-                typeof slug === "string" &&
-                (productsError || products.some((product) => product.slug === slug)),
+            const validSlugs = [
+              ...new Set(
+                parsed.filter(
+                  (slug) =>
+                    typeof slug === "string" &&
+                    (productsError ||
+                      products.some((product) => product.slug === slug)),
+                ),
               ),
-            )];
+            ];
             setWishlistSlugs(validSlugs);
           } else if (parsed !== undefined) {
             console.error("Saved wishlist data must be an array.");
@@ -75,22 +81,33 @@ export function WishlistProvider({ children }) {
   }
 
   function toggleWishlist(slug) {
-    if (
-      typeof slug !== "string" ||
-      (!productsError && !products.some((product) => product.slug === slug))
-    ) {
+    const matchedProduct = products.find((product) => product.slug === slug);
+
+    if (typeof slug !== "string" || (!productsError && !matchedProduct)) {
       return;
     }
+
+    const alreadySaved = wishlistSlugs.includes(slug);
 
     setWishlistSlugs((current) =>
       current.includes(slug)
         ? current.filter((item) => item !== slug)
         : [...current, slug],
     );
+
+    showToast({
+      title: alreadySaved ? "Removed from wishlist" : "Saved to wishlist",
+      description: matchedProduct?.title,
+      variant: alreadySaved ? "default" : "wishlist",
+    });
   }
 
   function clearWishlist() {
     setWishlistSlugs([]);
+    showToast({
+      title: "Wishlist cleared",
+      variant: "default",
+    });
   }
 
   const wishlistItems = products.filter((product) =>
