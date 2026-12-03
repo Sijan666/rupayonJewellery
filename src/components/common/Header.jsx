@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { siteConfig } from "@/constants/site";
 import { CartLink } from "@/components/cart/CartLink";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { SearchModal } from "@/components/common/SearchModal";
 import { useWishlist } from "@/components/shop/WishlistProvider";
 import { Icon } from "@/components/ui/Icon";
@@ -15,6 +16,7 @@ export function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
   const { wishlistCount, isHydrated } = useWishlist();
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     if (!menuOpen) {
@@ -143,6 +145,59 @@ export function Header() {
 
           <CartLink />
 
+          <div className="hidden lg:block">
+            {user ? (
+              <details className="group relative">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-outline-variant bg-surface-bright px-3 font-sans text-label-sm font-semibold text-on-surface transition hover:border-primary hover:text-primary [&::-webkit-details-marker]:hidden">
+                  <span className="flex size-7 items-center justify-center rounded-full bg-primary-fixed font-display text-sm text-primary">
+                    {user.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part[0])
+                      .join("")
+                      .toUpperCase()}
+                  </span>
+                  <span className="max-w-24 truncate">{user.name.split(" ")[0]}</span>
+                  <Icon className="size-3.5" name="chevronDown" />
+                </summary>
+                <div className="absolute right-0 top-full z-[60] mt-2 w-52 rounded-2xl border border-outline-variant bg-surface-container-lowest p-2 shadow-drawer">
+                  {[
+                    { label: "Account overview", href: "/account" },
+                    { label: "Orders", href: "/account?tab=orders" },
+                    { label: "Addresses", href: "/account?tab=addresses" },
+                    { label: "Wishlist", href: "/account?tab=wishlist" },
+                  ].map((item) => (
+                    <Link
+                      className="block rounded-xl px-3 py-2.5 font-sans text-body-sm text-on-surface-variant hover:bg-primary-fixed/50 hover:text-primary"
+                      href={item.href}
+                      key={item.href}
+                      onClick={closeMenu}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                  <button
+                    className="block w-full rounded-xl px-3 py-2.5 text-left font-sans text-body-sm font-semibold text-primary hover:bg-primary-fixed/50"
+                    onClick={() => {
+                      closeMenu();
+                      logout();
+                    }}
+                    type="button"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              </details>
+            ) : (
+              <Link
+                className="rounded-full border border-outline-variant bg-surface-bright px-4 py-2.5 font-sans text-label-sm font-semibold uppercase tracking-wide text-primary transition hover:border-primary hover:bg-primary-fixed/40"
+                href="/login"
+              >
+                Sign In
+              </Link>
+            )}
+          </div>
+
           <IconButton
             aria-controls="mobile-navigation"
             aria-expanded={menuOpen}
@@ -174,6 +229,49 @@ export function Header() {
             {item.label}
           </Link>
         ))}
+        {user ? (
+          <>
+            <Link
+              className="block border-b border-outline-variant/30 py-3.5 font-sans text-label-md font-semibold uppercase tracking-[0.12em] text-primary"
+              href="/account"
+              onClick={closeMenu}
+            >
+              {user.name} · Account
+            </Link>
+            {[
+              { label: "Orders", href: "/account?tab=orders" },
+              { label: "Addresses", href: "/account?tab=addresses" },
+              { label: "Wishlist", href: "/account?tab=wishlist" },
+            ].map((item) => (
+              <Link
+                className="block border-b border-outline-variant/30 py-3.5 pl-3 font-sans text-label-md font-medium uppercase tracking-[0.12em] text-on-surface-variant hover:text-primary"
+                href={item.href}
+                key={item.href}
+                onClick={closeMenu}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <button
+              className="block w-full py-3.5 text-left font-sans text-label-md font-semibold uppercase tracking-[0.12em] text-primary hover:text-on-surface"
+              onClick={() => {
+                closeMenu();
+                logout();
+              }}
+              type="button"
+            >
+              Sign out
+            </button>
+          </>
+        ) : (
+          <Link
+            className="block w-full border-b border-outline-variant/30 py-3.5 text-left font-sans text-label-md font-semibold uppercase tracking-[0.12em] text-primary hover:text-on-surface"
+            href="/login"
+            onClick={closeMenu}
+          >
+            Sign in / Create account
+          </Link>
+        )}
         <button
         className="block w-full py-3.5 text-left font-sans text-label-md font-medium uppercase tracking-[0.12em] text-primary hover:text-on-surface"
         onClick={() => {
