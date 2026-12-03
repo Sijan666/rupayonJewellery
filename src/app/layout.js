@@ -3,6 +3,7 @@ import { Header } from "@/components/common/Header";
 import { Footer } from "@/components/common/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 import { WishlistProvider } from "@/components/shop/WishlistProvider";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
 import { BrandLoader } from "@/components/ui/BrandLoader";
@@ -75,18 +76,20 @@ export default function RootLayout({ children }) {
             Skip to content
           </a>
           <ToastProvider>
-            <WishlistProvider>
-              <CartProvider>
-                <ScrollProgress />
-                <Header />
-                <main id="main-content" className="pt-20 sm:pt-27">
-                  {children}
-                </main>
-                <Footer />
-                <CartDrawer />
-                <BackToTopButton />
-              </CartProvider>
-            </WishlistProvider>
+            <AuthProvider>
+              <WishlistProvider>
+                <CartProvider>
+                  <ScrollProgress />
+                  <Header />
+                  <main id="main-content" className="pt-20 sm:pt-27">
+                    {children}
+                  </main>
+                  <Footer />
+                  <CartDrawer />
+                  <BackToTopButton />
+                </CartProvider>
+              </WishlistProvider>
+            </AuthProvider>
           </ToastProvider>
         </SmoothScrollProvider>
       </body>
